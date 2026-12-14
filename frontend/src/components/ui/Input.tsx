@@ -19,9 +19,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           type={type}
           className={cn(
-            'w-full bg-white border border-border-subtle rounded-lg px-4 py-2.5 text-sm text-on-surface transition-all duration-200 outline-none placeholder:text-outline/70 focus:border-primary focus:ring-2 focus:ring-primary/10 disabled:opacity-50 disabled:bg-surface-muted',
+            'w-full h-10 bg-surface border border-border-subtle rounded-xl px-3.5 text-sm text-on-surface transition-[border-color,box-shadow] duration-150 outline-none placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-50 disabled:bg-surface-muted',
             {
-              'border-error focus:border-error focus:ring-error/10': error,
+              'border-error focus:border-error focus:ring-error/15': error,
             },
             className
           )}

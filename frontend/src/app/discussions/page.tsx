@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useSession } from 'next-auth/react';
-import { MessageSquare, Calendar, ChevronUp, ChevronDown, PenTool, Eye, MessageCircle, HelpCircle } from 'lucide-react';
+import { toast } from 'sonner';
+import { MessageSquare, Calendar, PenTool, Eye, MessageCircle, HelpCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -50,26 +51,27 @@ export default function DiscussionsPage() {
       setTitle('');
       setContent('');
       setIsModalOpen(false);
-    } catch (err: any) {
-      setFormError(err.message || 'Failed to submit question.');
+      toast.success('Question posted to the board');
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Failed to submit question.');
     }
   };
 
   return (
-    <div className="flex-grow bg-[#fcf9f8] py-12 min-h-screen">
+    <div className="flex-grow bg-background py-10 min-h-screen">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8">
         
         {/* Header Details */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b border-border-subtle">
           <div className="flex flex-col gap-2">
-            <span className="text-sm font-extrabold uppercase tracking-widest text-secondary flex items-center gap-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-secondary flex items-center gap-1.5">
               <MessageSquare size={14} />
-              Q&A Board
-            </span>
-            <h1 className="text-3xl font-extrabold tracking-tight text-on-surface font-sans">
+              Q&amp;A Board
+            </p>
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-on-surface">
               Student Discussion Board
             </h1>
-            <p className="text-sm font-semibold text-on-surface-variant max-w-xl">
+            <p className="text-sm text-on-surface-variant max-w-xl leading-relaxed">
               Connect with alumni, ask admissions queries, review campus life, and get placement advice.
             </p>
           </div>
@@ -80,12 +82,12 @@ export default function DiscussionsPage() {
               if (session) {
                 setIsModalOpen(true);
               } else {
-                alert('Please sign in to ask a question.');
+                toast.error('Please sign in to ask a question.');
               }
             }}
-            className="flex items-center gap-2 self-start sm:self-center"
+            className="flex items-center gap-2 self-start sm:self-end shrink-0"
           >
-            <PenTool size={16} />
+            <PenTool size={15} />
             Ask Question
           </Button>
         </div>
@@ -116,12 +118,12 @@ export default function DiscussionsPage() {
             {questions.map((q) => (
               <Card
                 key={q.id}
-                className="bg-white border-border-subtle p-5 rounded-xl hover:shadow-md transition-all flex items-start gap-5 relative group"
+                className="bg-surface border-border-subtle p-5 rounded-2xl flex items-start gap-5 relative group"
               >
                 {/* Score Counter Column */}
-                <div className="flex flex-col items-center bg-surface-muted border border-border-subtle/50 rounded-xl py-2 px-3 shrink-0">
-                  <span className="text-sm font-extrabold text-on-surface leading-none">{q.votes_score}</span>
-                  <span className="text-3xs font-extrabold text-outline uppercase tracking-wider mt-1">Votes</span>
+                <div className="flex flex-col items-center bg-surface-muted border border-border-subtle rounded-xl py-2 px-3 shrink-0 min-w-[56px]">
+                  <span className="text-sm font-mono font-semibold text-on-surface tabular-nums leading-none">{q.votes_score}</span>
+                  <span className="text-[10px] font-semibold text-outline uppercase tracking-wider mt-1">Votes</span>
                 </div>
 
                 {/* Details Column */}
@@ -164,7 +166,7 @@ export default function DiscussionsPage() {
         ) : (
           // Empty state
           <div className="bg-white border border-border-subtle p-16 text-center rounded-xl shadow-sm flex flex-col items-center gap-5">
-            <HelpCircle size={48} className="text-outline/40 animate-bounce" />
+            <HelpCircle size={40} className="text-outline" />
             <h3 className="text-xl font-bold text-on-surface">No Questions Posted</h3>
             <p className="text-sm font-semibold text-on-surface-variant max-w-sm">
               Be the first to post a query! Ask about cutoffs, campus reviews, hostels, or university placements.

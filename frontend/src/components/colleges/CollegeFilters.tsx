@@ -76,28 +76,29 @@ export const CollegeFilters: React.FC<CollegeFiltersProps> = ({
   }, [filters]);
 
   return (
-    <div className="bg-white/90 backdrop-blur-xl border border-gray-200/80 rounded-2xl p-5 sm:p-6 shadow-lg shadow-gray-200/50 sticky top-24 z-20 flex flex-col gap-6 transition-all duration-200">
+    <div className="bg-surface border border-border-subtle rounded-2xl p-5 sticky top-24 z-20 flex flex-col gap-5">
       
       {/* Title & Clear Action Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-gray-100">
-        <h3 className="text-base font-extrabold text-gray-900 flex items-center gap-2">
-          <Filter size={18} className="text-orange-600" />
+      <div className="flex items-center justify-between pb-3.5 border-b border-border-subtle">
+        <h3 className="text-sm font-semibold text-on-surface flex items-center gap-2">
+          <Filter size={16} className="text-secondary" />
           <span>Filter Colleges</span>
         </h3>
         {activePills.length > 0 && (
           <button
+            type="button"
             onClick={onClear}
-            className="text-xs font-bold text-gray-500 hover:text-orange-600 flex items-center gap-1 transition-colors active:scale-95 cursor-pointer"
+            className="text-xs font-semibold text-outline hover:text-secondary flex items-center gap-1 transition-colors active:scale-95 cursor-pointer"
           >
             <RotateCcw size={12} />
-            <span>Reset All</span>
+            <span>Reset</span>
           </button>
         )}
       </div>
 
       {/* Active Filter Pill Badges */}
       {activePills.length > 0 && (
-        <div className="flex flex-col gap-2 pb-4 border-b border-gray-100">
+        <div className="flex flex-col gap-2 pb-3.5 border-b border-border-subtle">
           <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Active Filters</span>
           <div className="flex flex-wrap gap-1.5">
             {activePills.map((pill) => (

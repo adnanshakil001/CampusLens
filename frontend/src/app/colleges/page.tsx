@@ -8,7 +8,8 @@ import { CollegeFilters } from '@/components/colleges/CollegeFilters';
 import { CollegeGrid } from '@/components/colleges/CollegeGrid';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { GitCompare, Landmark, Heart, Trash2, ChevronRight, Sparkles, FilterX } from 'lucide-react';
+import { GitCompare, Trash2, ChevronRight, FilterX, X } from 'lucide-react';
+import { toast } from 'sonner';
 import Link from 'next/link';
 
 // Rich fallback dataset for offline resilience / local dev testing
@@ -181,12 +182,14 @@ function CollegesContent() {
   const handleCompareToggle = (id: number) => {
     setCompareIds((prev) => {
       if (prev.includes(id)) {
+        toast('Removed from comparison');
         return prev.filter((item) => item !== id);
       }
       if (prev.length >= 3) {
-        alert('You can compare a maximum of 3 colleges side-by-side.');
+        toast.error('You can compare up to 3 colleges side by side.');
         return prev;
       }
+      toast.success('Added to comparison');
       return [...prev, id];
     });
   };
@@ -194,8 +197,10 @@ function CollegesContent() {
   const handleSaveToggle = (id: number) => {
     setSavedIds((prev) => {
       if (prev.includes(id)) {
+        toast('Removed from shortlist');
         return prev.filter((item) => item !== id);
       }
+      toast.success('Saved to shortlist');
       return [...prev, id];
     });
   };
@@ -206,20 +211,19 @@ function CollegesContent() {
   }, [compareIds, displayColleges]);
 
   return (
-    <div className="flex-grow bg-[#faf9f8] text-foreground py-12 relative min-h-screen font-sans">
+    <div className="flex-grow bg-background text-on-surface py-10 relative min-h-screen font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8">
         
         {/* Title Heading */}
-        <div className="flex flex-col gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/10 text-orange-700 text-xs font-extrabold uppercase tracking-widest w-fit border border-orange-500/20">
-            <Sparkles size={12} className="text-orange-500" />
-            Discovery Engine
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-gray-900">
-            Explore Top Colleges in India
+        <div className="flex flex-col gap-2 pb-6 border-b border-border-subtle">
+          <p className="text-xs font-semibold uppercase tracking-wider text-secondary">
+            College Directory
+          </p>
+          <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-on-surface">
+            Explore Indian Colleges
           </h1>
-          <p className="text-sm sm:text-base text-gray-600 font-normal max-w-2xl leading-relaxed">
-            Search, filter, and compare top-tier universities. Input your exam rank scores to predict cutoff matches instantly.
+          <p className="text-sm sm:text-base text-on-surface-variant max-w-2xl leading-relaxed">
+            Search, filter, and compare institutions by NIRF ranking, annual tuition, state, and entrance exam cutoffs.
           </p>
         </div>
 
@@ -267,8 +271,8 @@ function CollegesContent() {
             ) : displayColleges && displayColleges.length > 0 ? (
               <>
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-extrabold text-gray-500 uppercase tracking-wider">
-                    Found {displayColleges.length} Matching Colleges
+                  <p className="text-xs font-semibold text-outline uppercase tracking-wider tabular-nums">
+                    Showing {displayColleges.length} Matching Colleges
                   </p>
                 </div>
 
@@ -282,13 +286,13 @@ function CollegesContent() {
               </>
             ) : (
               // Empty search state
-              <div className="bg-white border border-gray-200/80 p-16 text-center rounded-2xl shadow-xs flex flex-col items-center gap-5">
-                <FilterX size={52} className="text-gray-300" />
-                <h3 className="text-xl font-extrabold text-gray-900">No Colleges Found</h3>
-                <p className="text-sm font-medium text-gray-600 max-w-sm leading-relaxed">
-                  We couldn't find any colleges matching your selected filters or search query. Try clearing your filters to see more results.
+              <div className="bg-surface border border-border-subtle p-14 text-center rounded-2xl flex flex-col items-center gap-4">
+                <FilterX size={44} className="text-outline" />
+                <h3 className="font-display text-2xl font-semibold text-on-surface">No Colleges Found</h3>
+                <p className="text-sm text-on-surface-variant max-w-sm leading-relaxed">
+                  We couldn&apos;t find any colleges matching your selected filters or search query. Try clearing your filters to see more results.
                 </p>
-                <Button variant="primary" className="rounded-xl px-6 font-bold" onClick={handleClearFilters}>
+                <Button variant="primary" onClick={handleClearFilters}>
                   Clear All Filters
                 </Button>
               </div>
@@ -300,25 +304,27 @@ function CollegesContent() {
 
       {/* Floating Bottom Comparison Drawer Banner */}
       {compareIds.length > 0 && (
-        <div className="fixed bottom-0 inset-x-0 bg-gray-900/95 text-white py-4 px-6 shadow-2xl border-t border-gray-800 z-40 animate-scale-in flex items-center justify-between backdrop-blur-xl">
-          <div className="max-w-7xl mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="p-2.5 rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/30">
-                <GitCompare size={22} />
+        <div className="fixed bottom-0 inset-x-0 bg-on-surface text-white py-3.5 px-4 sm:px-6 shadow-xl border-t border-white/10 z-40 animate-fade-in">
+          <div className="max-w-7xl mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-secondary/20 text-secondary border border-secondary/30">
+                <GitCompare size={18} />
               </div>
               <div>
-                <p className="text-sm font-extrabold tracking-wide text-white">Side-by-Side Comparison Drawer</p>
-                <p className="text-xs text-gray-400 font-medium mt-0.5">
-                  Selected {compareIds.length} of 3 maximum colleges
+                <p className="text-sm font-semibold text-white">Side-by-Side Comparison</p>
+                <p className="text-xs text-white/70 tabular-nums">
+                  {compareIds.length} of 3 colleges selected
                 </p>
               </div>
               
               {/* Selected List Thumbnails */}
-              <div className="hidden lg:flex items-center gap-2.5 ml-6">
+              <div className="hidden lg:flex items-center gap-2 ml-4">
                 {compareColleges.map((col) => (
-                  <div key={col.id} className="flex items-center gap-2 bg-white/10 rounded-xl py-1 px-3 border border-white/10">
-                    <span className="text-xs font-bold truncate max-w-[130px]">{col.name}</span>
+                  <div key={col.id} className="flex items-center gap-2 bg-white/10 rounded-lg py-1 px-2.5 border border-white/10">
+                    <span className="text-xs font-medium truncate max-w-[130px]">{col.name}</span>
                     <button
+                      type="button"
+                      aria-label={`Remove ${col.name} from comparison`}
                       onClick={() => handleCompareToggle(col.id)}
                       className="text-white/60 hover:text-white transition-colors cursor-pointer"
                     >
@@ -329,19 +335,20 @@ function CollegesContent() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <Button
                 variant="ghost"
+                size="sm"
                 onClick={() => setCompareIds([])}
-                className="text-gray-300 hover:text-white hover:bg-white/10 rounded-xl flex items-center gap-1.5"
+                className="text-white/80 hover:text-white hover:bg-white/10 flex items-center gap-1.5"
               >
-                <Trash2 size={16} />
+                <Trash2 size={14} />
                 <span>Clear</span>
               </Button>
               <Link href={`/compare?ids=${compareIds.join(',')}`}>
-                <Button variant="secondary" className="rounded-xl px-5 font-bold shadow-md hover:shadow-orange-500/20 flex items-center gap-1.5 active:scale-[0.97]">
+                <Button variant="secondary" size="sm" className="flex items-center gap-1">
                   <span>Compare Now</span>
-                  <ChevronRight size={16} />
+                  <ChevronRight size={15} />
                 </Button>
               </Link>
             </div>
@@ -352,19 +359,11 @@ function CollegesContent() {
   );
 }
 
-// Simple close icon for comparison pills
-const X = ({ size, className }: { size?: number; className?: string }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width={size || 16} height={size || 16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-    <line x1="18" y1="6" x2="6" y2="18"></line>
-    <line x1="6" y1="6" x2="18" y2="18"></line>
-  </svg>
-);
-
 export default function CollegesPage() {
   return (
     <React.Suspense fallback={
-      <div className="flex-grow bg-[#faf9f8] py-24 min-h-screen flex items-center justify-center">
-        <div className="text-sm font-bold text-gray-500 animate-pulse">Loading Discovery Engine...</div>
+      <div className="flex-grow bg-background py-24 min-h-screen flex items-center justify-center">
+        <div className="text-sm font-medium text-outline">Loading directory...</div>
       </div>
     }>
       <CollegesContent />

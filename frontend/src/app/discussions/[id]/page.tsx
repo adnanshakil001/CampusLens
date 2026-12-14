@@ -14,6 +14,8 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { Badge } from '@/components/ui/Badge';
 import { ArrowLeft, MessageSquare, ChevronUp, ChevronDown, Calendar, MessageCircle, Eye } from 'lucide-react';
 import { useSession } from 'next-auth/react';
+import { toast } from 'sonner';
+import { apiFetch } from '@/lib/api';
 import Link from 'next/link';
 
 export default function QuestionDetailPage() {
@@ -51,14 +53,15 @@ export default function QuestionDetailPage() {
         token: session.user.accessToken,
       });
       setAnswerContent('');
-    } catch (err: any) {
-      setFormError(err.message || 'Failed to post answer.');
+      toast.success('Answer posted');
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Failed to post answer.');
     }
   };
 
   const handleQuestionVote = async (voteType: 'up' | 'down') => {
     if (!session || !session.user.accessToken) {
-      alert('Sign in to vote.');
+      toast.error('Please sign in to vote.');
       return;
     }
     try {
@@ -66,33 +69,31 @@ export default function QuestionDetailPage() {
         voteType,
         token: session.user.accessToken,
       });
-    } catch (err) {
-      // Handled silently
+    } catch {
+      toast.error('Failed to record vote.');
     }
   };
 
   const handleAnswerVote = async (answerId: number, voteType: 'up' | 'down') => {
     if (!session || !session.user.accessToken) {
-      alert('Sign in to vote.');
+      toast.error('Please sign in to vote.');
       return;
     }
-    // Perform fetch call manually or trigger answer-specific mutation hook
     try {
       await apiFetch(`/discussions/answers/${answerId}/vote`, {
         method: 'POST',
         token: session.user.accessToken,
         body: JSON.stringify({ voteType }),
       });
-      // Invalidate query manually
       router.refresh();
-    } catch (err) {
-      // Handled silently
+    } catch {
+      toast.error('Failed to record vote.');
     }
   };
 
   if (isLoading) {
     return (
-      <div className="flex-grow bg-[#fcf9f8] py-12 min-h-screen">
+      <div className="flex-grow bg-background py-12 min-h-screen">
         <div className="max-w-3xl mx-auto px-4 flex flex-col gap-6">
           <Skeleton className="h-24 w-full rounded-lg" />
           <Skeleton className="h-[200px] w-full rounded-lg" />
@@ -103,10 +104,10 @@ export default function QuestionDetailPage() {
 
   if (error || !data) {
     return (
-      <div className="flex-grow bg-[#fcf9f8] flex flex-col items-center justify-center p-12 min-h-screen">
-        <h3 className="text-xl font-bold text-error">Question not found</h3>
+      <div className="flex-grow bg-background flex flex-col items-center justify-center p-12 min-h-screen">
+        <h3 className="font-display text-2xl font-semibold text-error">Question not found</h3>
         <Link href="/discussions" className="mt-4">
-          <Button variant="primary">Back to Q&A Board</Button>
+          <Button variant="primary">Back to Q&amp;A Board</Button>
         </Link>
       </div>
     );
@@ -115,44 +116,48 @@ export default function QuestionDetailPage() {
   const { question, answers } = data;
 
   return (
-    <div className="flex-grow bg-[#fcf9f8] py-12 min-h-screen">
+    <div className="flex-grow bg-background py-10 min-h-screen">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-6">
         
         {/* Back Link */}
         <Link
           href="/discussions"
-          className="inline-flex items-center gap-2 text-xs font-bold text-outline hover:text-primary transition-colors active:scale-95 self-start"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors self-start"
         >
           <ArrowLeft size={14} />
           Back to Discussions
         </Link>
 
         {/* Main Question Post Thread Card */}
-        <Card className="bg-white border-border-subtle p-6 rounded-xl shadow-sm flex items-start gap-6 relative">
+        <Card hoverable={false} className="bg-surface border-border-subtle p-6 rounded-2xl flex items-start gap-5 relative">
           {/* Left Voting Column */}
-          <div className="flex flex-col items-center gap-1 bg-surface-muted/50 border border-border-subtle/50 rounded-xl py-2 px-1 shrink-0">
+          <div className="flex flex-col items-center gap-1 bg-surface-muted border border-border-subtle rounded-xl py-2 px-1.5 shrink-0">
             <button
+              type="button"
+              aria-label="Upvote question"
               onClick={() => handleQuestionVote('up')}
-              className="p-1 hover:text-primary active:scale-90 transition-all text-outline"
+              className="p-1 hover:text-primary active:scale-90 transition-[color,transform] text-outline cursor-pointer"
             >
-              <ChevronUp size={22} />
+              <ChevronUp size={20} />
             </button>
-            <span className="text-sm font-extrabold text-on-surface leading-none">{question.votes_score}</span>
+            <span className="text-sm font-mono font-semibold text-on-surface tabular-nums leading-none">{question.votes_score}</span>
             <button
+              type="button"
+              aria-label="Downvote question"
               onClick={() => handleQuestionVote('down')}
-              className="p-1 hover:text-error active:scale-90 transition-all text-outline"
+              className="p-1 hover:text-error active:scale-90 transition-[color,transform] text-outline cursor-pointer"
             >
-              <ChevronDown size={22} />
+              <ChevronDown size={20} />
             </button>
           </div>
 
           {/* Right details content */}
-          <div className="flex-1 flex flex-col gap-4">
+          <div className="flex-1 flex flex-col gap-3 min-w-0">
             <div className="flex flex-wrap items-center gap-3">
-              <Badge variant="primary" className="font-extrabold text-white border-none py-0.5 px-2">
-                Thread Topic
+              <Badge variant="primary">
+                Thread
               </Badge>
-              <span className="text-3xs font-extrabold uppercase tracking-wider text-outline">
+              <span className="text-xs font-medium text-outline">
                 Posted by {question.user_name}
               </span>
             </div>
@@ -228,7 +233,7 @@ export default function QuestionDetailPage() {
         {/* Write Answer Form */}
         <Card className="bg-white border-border-subtle p-6 rounded-xl shadow-sm mt-4 flex flex-col gap-4">
           <h3 className="text-base font-bold text-on-surface flex items-center gap-2">
-            <MessageSquare size={18} className="text-primary animate-pulse" />
+            <MessageSquare size={18} className="text-primary" />
             Your Community Answer
           </h3>
 
@@ -264,6 +269,3 @@ export default function QuestionDetailPage() {
     </div>
   );
 }
-
-// Inline fallback for apiFetch in file inside answer vote handler
-import { apiFetch } from '@/lib/api';

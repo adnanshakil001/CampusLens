@@ -2,9 +2,9 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { MapPin, Calendar, Award, BookOpen, ChevronRight, GitCompare, Heart, GraduationCap, TrendingUp, DollarSign } from 'lucide-react';
+import Image from 'next/image';
+import { MapPin, Calendar, Award, BookOpen, ChevronRight, GitCompare, Heart, GraduationCap, TrendingUp } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { StarRating } from '@/components/ui/StarRating';
 import { College } from '@/hooks/useColleges';
@@ -25,9 +25,8 @@ export const CollegeCard: React.FC<CollegeCardProps> = ({
   isSaved = false,
   onSaveToggle,
 }) => {
-  // Format fees to lakhs if >= 1,00,000
   const formatFees = (amount: number) => {
-    if (!amount) return '₹2.20 Lakhs / yr';
+    if (!amount) return 'N/A';
     if (amount >= 100000) {
       return `₹${(amount / 100000).toFixed(2)}L / yr`;
     }
@@ -36,143 +35,142 @@ export const CollegeCard: React.FC<CollegeCardProps> = ({
 
   const collegeRating = typeof college.rating === 'string' ? parseFloat(college.rating) : college.rating || 4.5;
   const avgPackage = college.avg_package || '₹18.5 LPA';
-  const highestPackage = college.highest_package || '₹1.2 Cr';
 
   return (
-    <Card className="flex flex-col h-full group p-0 relative bg-white border border-gray-200/80 rounded-2xl overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-200 active:scale-[0.995]">
-      
-      {/* Cover / Header Media (Fixed 16:9 Aspect Ratio) */}
-      <div className="relative aspect-[16/9] w-full overflow-hidden bg-gray-900">
+    <Card className="flex flex-col h-full group p-0 relative bg-surface border border-border-subtle rounded-2xl overflow-hidden hover:border-outline/40 hover:shadow-md hover:-translate-y-0.5 transition-[transform,border-color,box-shadow] duration-200">
+      {/* Cover Image */}
+      <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-muted">
         {college.cover_url ? (
-          <img
+          <Image
             src={college.cover_url}
             alt={college.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-cover group-hover:scale-[1.03] transition-transform duration-300"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-950 via-slate-900 to-black text-white/40">
-            <BookOpen size={48} className="stroke-1" />
+          <div className="w-full h-full flex items-center justify-center bg-surface-muted text-outline">
+            <BookOpen size={40} className="stroke-1" />
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-        
-        {/* Overlay Ranking Badge */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+
         {college.ranking && (
-          <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-md text-white text-xs font-extrabold px-2.5 py-1 rounded-lg border border-white/20 flex items-center gap-1 shadow-md">
-            <Award size={13} className="text-orange-400" />
+          <div className="absolute top-3 left-3 bg-surface/95 text-on-surface text-xs font-mono font-semibold tabular-nums px-2.5 py-1 rounded-md border border-border-subtle flex items-center gap-1">
+            <Award size={12} className="text-secondary" />
             <span>NIRF #{college.ranking}</span>
           </div>
         )}
 
-        {/* Placement Package Callout Pill on Image Header */}
-        <div className="absolute bottom-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/80 backdrop-blur-md border border-emerald-500/30 text-emerald-300 text-xs font-bold shadow-md">
+        <div className="absolute bottom-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/70 text-white text-xs font-mono font-semibold tabular-nums">
           <TrendingUp size={12} className="text-emerald-400" />
-          <span>Avg CTC: {avgPackage}</span>
+          <span>Avg {avgPackage}</span>
         </div>
 
-        {/* Saved Toggle Button */}
         {onSaveToggle && (
           <button
+            type="button"
+            aria-label={isSaved ? `Remove ${college.name} from saved` : `Save ${college.name}`}
             onClick={(e) => {
               e.preventDefault();
               onSaveToggle();
             }}
-            className="absolute top-3 right-3 p-2 rounded-full bg-black/40 backdrop-blur-md text-white hover:text-orange-400 active:scale-95 transition-all border border-white/20 shadow-md cursor-pointer"
+            className="absolute top-3 right-3 h-8 w-8 flex items-center justify-center rounded-full bg-surface/95 text-on-surface hover:text-secondary active:scale-95 transition-[color,transform] duration-150 border border-border-subtle cursor-pointer"
           >
-            <Heart size={15} className={cn(isSaved && 'fill-orange-500 text-orange-500')} />
+            <Heart size={15} className={cn(isSaved && 'fill-secondary text-secondary')} />
           </button>
         )}
       </div>
 
-      {/* College Info Body */}
-      <div className="flex-1 flex flex-col p-5 relative bg-white">
-        
-        {/* Floating Logo Badge overlapping cover image */}
-        <div className="absolute -top-7 right-5 h-14 w-14 rounded-xl border-2 border-white overflow-hidden bg-white shadow-lg p-1">
+      {/* Body */}
+      <div className="flex-1 flex flex-col p-5 relative bg-surface min-w-0">
+        {/* Floating Logo */}
+        <div className="absolute -top-6 right-5 h-12 w-12 rounded-xl border border-border-subtle overflow-hidden bg-surface shadow-xs p-1 flex items-center justify-center">
           {college.logo_url ? (
-            <img
+            <Image
               src={college.logo_url}
               alt={`${college.name} logo`}
+              width={48}
+              height={48}
               className="h-full w-full object-contain rounded-lg"
             />
           ) : (
-            <GraduationCap className="h-full w-full text-gray-400" />
+            <GraduationCap className="h-6 w-6 text-outline" />
           )}
         </div>
 
-        {/* Category Badge & Title */}
-        <div className="mt-2 mb-4 flex-1">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-md border border-indigo-100">
-              {college.type || 'Government'} College
-            </span>
-          </div>
-          
-          <h3 className="text-base font-extrabold text-gray-900 line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+        <div className="mt-1 mb-4 flex-1 min-w-0">
+          <span className="inline-block text-[11px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-md mb-2">
+            {college.type || 'Government'}
+          </span>
+
+          <h3 className="font-display text-lg font-semibold text-on-surface line-clamp-2 leading-snug group-hover:text-primary transition-colors pr-8">
             <Link href={`/colleges/${college.slug || college.id}`}>
               {college.name}
             </Link>
           </h3>
-          
-          {/* Location & Established Info */}
-          <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-2.5 text-xs font-semibold text-gray-500">
-            <span className="flex items-center gap-1">
-              <MapPin size={14} className="text-gray-400" />
-              {college.location}
+
+          <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs font-medium text-outline">
+            <span className="flex items-center gap-1 min-w-0 truncate">
+              <MapPin size={13} className="shrink-0" />
+              <span className="truncate">{college.location}</span>
             </span>
             {college.established && (
-              <span className="flex items-center gap-1">
-                <Calendar size={14} className="text-gray-400" />
+              <span className="flex items-center gap-1 shrink-0 tabular-nums">
+                <Calendar size={13} />
                 Est. {college.established}
               </span>
             )}
           </div>
         </div>
 
-        {/* Rating and Fees Metrics Grid */}
-        <div className="grid grid-cols-2 gap-3 py-3 px-3.5 bg-gray-50/80 rounded-xl border border-gray-100 mb-5">
-          <div className="flex flex-col justify-center">
-            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">Rating</span>
-            <div className="flex items-center gap-1">
-              <span className="text-sm font-extrabold text-gray-900">{collegeRating.toFixed(1)}</span>
-              <StarRating rating={collegeRating} size={13} />
+        {/* Metrics */}
+        <div className="grid grid-cols-2 gap-3 py-2.5 px-3 bg-surface-muted/70 rounded-xl border border-border-subtle mb-4">
+          <div className="flex flex-col">
+            <span className="text-[10px] font-semibold text-outline uppercase tracking-wider">Rating</span>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span className="text-sm font-mono font-semibold text-on-surface tabular-nums">
+                {collegeRating.toFixed(1)}
+              </span>
+              <StarRating rating={collegeRating} size={12} />
             </div>
           </div>
 
-          <div className="flex flex-col justify-center">
-            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">Tuition Fee</span>
-            <span className="text-xs font-extrabold text-indigo-900">{formatFees(college.fees)}</span>
+          <div className="flex flex-col border-l border-border-subtle pl-3">
+            <span className="text-[10px] font-semibold text-outline uppercase tracking-wider">Tuition</span>
+            <span className="text-xs font-mono font-semibold text-on-surface tabular-nums mt-1">
+              {formatFees(college.fees)}
+            </span>
           </div>
         </div>
 
-        {/* Compare Checkbox & View Details CTA */}
-        <div className="flex items-center justify-between gap-3 mt-auto pt-2">
+        {/* Actions */}
+        <div className="flex items-center justify-between gap-3 mt-auto">
           {onCompareToggle && (
             <button
+              type="button"
               onClick={(e) => {
                 e.preventDefault();
                 onCompareToggle();
               }}
               className={cn(
-                'flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors active:scale-95 cursor-pointer',
-                isComparing && 'border-orange-500 text-orange-600 bg-orange-50'
+                'h-8 flex items-center gap-1.5 text-xs font-semibold px-3 rounded-lg border border-border-subtle text-on-surface-variant hover:bg-surface-muted transition-colors active:scale-[0.97] cursor-pointer',
+                isComparing && 'border-secondary text-secondary bg-secondary/10'
               )}
             >
-              <GitCompare size={14} />
+              <GitCompare size={13} />
               <span>{isComparing ? 'Comparing' : 'Compare'}</span>
             </button>
           )}
 
           <Link href={`/colleges/${college.slug || college.id}`} className="ml-auto">
-            <Button variant="primary" size="sm" className="rounded-xl px-4 font-bold active:scale-[0.97]">
+            <Button variant="primary" size="sm">
               <span>Details</span>
-              <ChevronRight size={14} className="ml-1" />
+              <ChevronRight size={14} className="ml-0.5" />
             </Button>
           </Link>
         </div>
-
       </div>
     </Card>
   );
 };
-

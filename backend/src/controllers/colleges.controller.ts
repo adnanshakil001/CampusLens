@@ -12,10 +12,12 @@ export const listColleges = async (req: Request, res: Response, next: NextFuncti
     minRating,
     exam,
     rank,
+    limit,
+    offset,
   } = req.query;
 
   try {
-    let queryText = 'SELECT * FROM colleges WHERE 1=1';
+    let queryText = `SELECT id, name, slug, location, state, city, type, fees, rating, logo_url, cover_url, established, ranking FROM colleges WHERE 1=1`;
     const queryParams: any[] = [];
     let paramCounter = 1;
 
@@ -79,9 +81,15 @@ export const listColleges = async (req: Request, res: Response, next: NextFuncti
     }
 
     // Sorting by NIRF ranking (nulls last) or rating
-    queryText += ' ORDER BY CASE WHEN ranking IS NULL THEN 1 ELSE 0 END, ranking ASC, rating DESC';
+    queryText += ' ORDER BY ranking ASC NULLS LAST, rating DESC';
+
+    const parsedLimit = Math.min(Math.max(Number(limit) || 50, 1), 100);
+    const parsedOffset = Math.max(Number(offset) || 0, 0);
+    queryText += ` LIMIT $${paramCounter} OFFSET $${paramCounter + 1}`;
+    queryParams.push(parsedLimit, parsedOffset);
 
     const result = await pool.query(queryText, queryParams);
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     res.status(200).json(result.rows);
   } catch (error) {
     next(error);

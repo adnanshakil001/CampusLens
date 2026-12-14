@@ -1,14 +1,15 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 import { useSavedColleges, useUnsaveCollegeAction } from '@/hooks/useUser';
-import { CollegeGrid } from '@/components/colleges/CollegeGrid';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { LayoutDashboard, Heart, GraduationCap, ArrowRight, UserCheck, ShieldAlert, Landmark } from 'lucide-react';
+import { Heart, GraduationCap, ArrowRight, UserCheck, ShieldAlert, Landmark } from 'lucide-react';
 import Link from 'next/link';
 
 export default function DashboardPage() {
@@ -34,14 +35,15 @@ export default function DashboardPage() {
         collegeId: id,
         token,
       });
-    } catch (err) {
-      // Handled silently
+      toast('Removed from saved colleges');
+    } catch {
+      toast.error('Failed to remove college');
     }
   };
 
   if (status === 'loading') {
     return (
-      <div className="flex-grow bg-[#fcf9f8] py-12 min-h-screen">
+      <div className="flex-grow bg-background py-12 min-h-screen">
         <div className="max-w-7xl mx-auto px-4 flex flex-col gap-6">
           <Skeleton className="h-32 w-full rounded-2xl" />
           <Skeleton className="h-64 w-full rounded-2xl" />
@@ -52,10 +54,10 @@ export default function DashboardPage() {
 
   if (!session) {
     return (
-      <div className="flex-grow bg-[#fcf9f8] flex flex-col items-center justify-center p-12 min-h-screen">
-        <ShieldAlert size={48} className="text-error mb-4" />
-        <h3 className="text-xl font-bold text-on-surface">Access Denied</h3>
-        <p className="text-sm font-semibold text-on-surface-variant mt-2 text-center max-w-xs">
+      <div className="flex-grow bg-background flex flex-col items-center justify-center p-12 min-h-screen">
+        <ShieldAlert size={40} className="text-error mb-4" />
+        <h3 className="font-display text-2xl font-semibold text-on-surface">Access Denied</h3>
+        <p className="text-sm text-on-surface-variant mt-2 text-center max-w-xs">
           You must be logged in to view your dashboard profile.
         </p>
         <Link href="/auth/login" className="mt-6">
@@ -66,32 +68,29 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="flex-grow bg-[#fcf9f8] py-12 min-h-screen">
+    <div className="flex-grow bg-background py-10 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8">
         
         {/* Profile Welcome Banner Card */}
-        <Card className="bg-primary text-white p-8 rounded-2xl shadow-xl relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          {/* Top colored accent */}
-          <div className="absolute top-0 inset-x-0 h-1.5 bg-secondary" />
-
-          <div className="flex items-center gap-5 relative z-10">
-            <div className="h-16 w-16 bg-white/10 rounded-full flex items-center justify-center border border-white/20 text-white font-extrabold text-2xl uppercase">
+        <Card hoverable={false} className="bg-primary text-white p-7 rounded-2xl border-primary flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="flex items-center gap-4">
+            <div className="h-14 w-14 bg-white/15 rounded-2xl flex items-center justify-center border border-white/20 text-white font-semibold text-xl uppercase shrink-0">
               {session.user.name?.charAt(0) || 'U'}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-xl sm:text-2xl font-extrabold font-sans">{session.user.name}</h2>
-                <UserCheck size={18} className="text-secondary animate-pulse" />
+                <h1 className="font-display text-2xl font-semibold">{session.user.name}</h1>
+                <UserCheck size={16} className="text-emerald-300" />
               </div>
-              <p className="text-sm text-white/70 font-semibold mt-1">{session.user.email}</p>
+              <p className="text-sm text-white/75 mt-0.5">{session.user.email}</p>
             </div>
           </div>
 
-          <div className="shrink-0 relative z-10 flex gap-3">
+          <div className="shrink-0 flex gap-3">
             <Link href="/colleges">
               <Button variant="secondary" className="flex items-center gap-1.5">
-                <span>Browse Catalog</span>
-                <ArrowRight size={16} />
+                <span>Browse Directory</span>
+                <ArrowRight size={15} />
               </Button>
             </Link>
           </div>
@@ -120,26 +119,25 @@ export default function DashboardPage() {
                   return `₹${amount.toLocaleString('en-IN')}`;
                 };
                 return (
-                  <Card key={college.id} className="bg-white border-border-subtle p-5 rounded-xl hover:shadow-md transition-all flex flex-col h-full justify-between gap-5 relative group">
-                    <div className="flex gap-4">
-                      {/* Logo */}
-                      <div className="h-12 w-12 border border-border-subtle p-1 bg-surface rounded-xl shadow-2xs shrink-0 flex items-center justify-center">
+                  <Card key={college.id} className="bg-surface border-border-subtle p-5 rounded-2xl flex flex-col h-full justify-between gap-5 group">
+                    <div className="flex gap-4 min-w-0">
+                      <div className="h-12 w-12 border border-border-subtle p-1 bg-surface rounded-xl shrink-0 flex items-center justify-center">
                         {college.logo_url ? (
-                          <img src={college.logo_url} alt="" className="h-full w-full object-contain rounded-lg" />
+                          <Image src={college.logo_url} alt="" width={40} height={40} className="h-full w-full object-contain rounded-lg" />
                         ) : (
-                          <GraduationCap size={24} className="text-outline" />
+                          <GraduationCap size={22} className="text-outline" />
                         )}
                       </div>
-                      <div>
-                        <h4 className="text-base font-bold text-on-surface line-clamp-1 leading-snug group-hover:text-primary transition-colors">
+                      <div className="min-w-0">
+                        <h4 className="font-display text-base font-semibold text-on-surface line-clamp-1 leading-snug group-hover:text-primary transition-colors">
                           {college.name}
                         </h4>
-                        <p className="text-xs font-semibold text-on-surface-variant mt-1">{college.location}</p>
+                        <p className="text-xs text-on-surface-variant mt-1 truncate">{college.location}</p>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-border-subtle/50 pt-4 mt-auto">
-                      <span className="text-xs font-extrabold text-primary">{formatFees(college.fees)} / yr</span>
+                    <div className="flex items-center justify-between border-t border-border-subtle pt-4 mt-auto">
+                      <span className="text-xs font-mono font-semibold text-primary tabular-nums">{formatFees(college.fees)} / yr</span>
                       <div className="flex gap-2">
                         <Button
                           variant="ghost"
@@ -147,7 +145,7 @@ export default function DashboardPage() {
                           onClick={() => handleUnsaveToggle(college.id)}
                           className="text-error hover:bg-error/5"
                         >
-                          Unsave
+                          Remove
                         </Button>
                         <Link href={`/colleges/${college.slug}`}>
                           <Button variant="primary" size="sm">
@@ -161,15 +159,14 @@ export default function DashboardPage() {
               })}
             </div>
           ) : (
-            // Saved list empty state
-            <div className="bg-white border border-border-subtle p-16 text-center rounded-xl shadow-sm flex flex-col items-center gap-5 max-w-2xl mx-auto w-full">
-              <Landmark size={48} className="text-outline/40 animate-bounce" />
-              <h4 className="text-lg font-bold text-on-surface">No Saved Colleges</h4>
-              <p className="text-sm font-semibold text-on-surface-variant">
-                You haven't bookmarked any colleges yet. Start exploring and click the heart icon on any card to save it here.
+            <div className="bg-surface border border-border-subtle p-14 text-center rounded-2xl flex flex-col items-center gap-4 max-w-2xl mx-auto w-full">
+              <Landmark size={40} className="text-outline" />
+              <h4 className="font-display text-xl font-semibold text-on-surface">No Saved Colleges</h4>
+              <p className="text-sm text-on-surface-variant max-w-sm">
+                You haven&apos;t bookmarked any colleges yet. Explore the directory and save colleges to compare them here.
               </p>
               <Link href="/colleges">
-                <Button variant="outline">Explore Catalog</Button>
+                <Button variant="outline">Explore Directory</Button>
               </Link>
             </div>
           )}

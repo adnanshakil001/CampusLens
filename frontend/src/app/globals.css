@@ -1,80 +1,68 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf9f8;
-  --foreground: #0d253d;
-  
-  --primary: #000666;
-  --primary-container: #1a237e;
-  --secondary: #ff385c; /* Airbnb Rausch Accent */
-  --secondary-container: #fe7f48;
+  --background: #faf8f5;
+  --foreground: #141820;
+
+  --primary: #1b3b82;
+  --primary-container: #142d66;
+  --secondary: #d94e28;
+  --secondary-container: #c0401e;
+
   --surface: #ffffff;
-  --on-surface: #1c1b1b;
-  --on-surface-variant: #454652;
-  --outline: #767683;
-  --border-subtle: #E0E0E0;
-  --surface-muted: #F2F2F8;
-  --status-success: #2E7D32;
-  --error: #ba1a1a;
-  --status-info: #0288D1;
-  
-  /* Linear & Stripe Hairline Tokens */
-  --hairline: #23252a;
-  --stripe-indigo: #533afd;
-  --apple-blue: #0066cc;
+  --on-surface: #141820;
+  --on-surface-variant: #4a5260;
+  --outline: #747c8a;
+  --border-subtle: #e4e0d8;
+  --surface-muted: #f2efe9;
+
+  --status-success: #1f7a4c;
+  --error: #b91c1c;
+  --status-info: #0369a1;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  
+
   --color-primary: var(--primary);
   --color-primary-container: var(--primary-container);
   --color-secondary: var(--secondary);
   --color-secondary-container: var(--secondary-container);
+
   --color-surface: var(--surface);
   --color-on-surface: var(--on-surface);
   --color-on-surface-variant: var(--on-surface-variant);
   --color-outline: var(--outline);
   --color-border-subtle: var(--border-subtle);
   --color-surface-muted: var(--surface-muted);
+
   --color-status-success: var(--status-success);
   --color-error: var(--error);
   --color-status-info: var(--status-info);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-newsreader), Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Custom styling utilities for modern aesthetics */
-.glassmorphism {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+button, a, [role="button"] {
+  touch-action: manipulation;
 }
 
-/* Stripe Mesh Gradient Background */
-.stripe-gradient-mesh {
-  background: radial-gradient(at 0% 0%, rgba(83, 58, 253, 0.08) 0px, transparent 50%),
-              radial-gradient(at 100% 0%, rgba(255, 56, 92, 0.06) 0px, transparent 50%),
-              radial-gradient(at 50% 100%, rgba(26, 35, 126, 0.05) 0px, transparent 50%);
+.font-display {
+  font-family: var(--font-display);
 }
 
-.text-gradient {
-  background: linear-gradient(135deg, #000666 0%, #1a237e 50%, #ff385c 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Linear Negative Display Tracking */
-.tracking-linear {
-  letter-spacing: -0.025em;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 @keyframes fadeIn {
@@ -88,32 +76,38 @@ body {
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-scale-in {
-  animation: scaleIn 0.2s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  animation: scaleIn 200ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 
-/* Sleek custom scrollbars for comparison matrix & tables */
+/* Custom scrollbar for comparison matrix & horizontal tables */
 .custom-scrollbar::-webkit-scrollbar {
   height: 8px;
   width: 8px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: #f1f1f5;
+  background: var(--surface-muted);
   border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #cfc9be;
   border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #b5ae9f;
 }
 
-
-
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

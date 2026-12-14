@@ -14,18 +14,15 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || isLoading}
         className={cn(
-          // Base styles with Emil Kowalski press scale (0.97) & fast cubic-bezier ease-out
-          'inline-flex items-center justify-center font-bold rounded-xl transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-none focus:ring-2 focus:ring-orange-500/30 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 cursor-pointer select-none',
+          'inline-flex items-center justify-center font-semibold rounded-xl transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 cursor-pointer select-none',
           {
-            // Variants
-            'bg-primary text-white hover:bg-primary-container shadow-sm hover:shadow-md border border-white/10': variant === 'primary',
-            'bg-orange-600 text-white hover:bg-orange-700 shadow-sm hover:shadow-md hover:shadow-orange-500/20 border border-white/10': variant === 'secondary',
-            'border border-gray-200 bg-white text-gray-900 hover:bg-gray-50 hover:border-gray-300 shadow-2xs': variant === 'outline',
-            'bg-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-100/80': variant === 'ghost',
-            // Sizes
-            'text-xs px-3.5 py-1.5 rounded-lg': size === 'sm',
-            'text-sm px-5 py-2.5 rounded-xl': size === 'md',
-            'text-base px-6 py-3 rounded-xl': size === 'lg',
+            'bg-primary text-white hover:bg-primary-container shadow-xs border border-primary/10': variant === 'primary',
+            'bg-secondary text-white hover:bg-secondary-container shadow-xs border border-secondary/10': variant === 'secondary',
+            'border border-border-subtle bg-surface text-on-surface hover:bg-surface-muted hover:border-outline/40': variant === 'outline',
+            'bg-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-muted': variant === 'ghost',
+            'text-xs h-8 px-3 rounded-lg': size === 'sm',
+            'text-sm h-10 px-4 rounded-xl': size === 'md',
+            'text-base h-12 px-6 rounded-xl': size === 'lg',
           },
           className
         )}
@@ -53,4 +50,3 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 
 Button.displayName = 'Button';
-

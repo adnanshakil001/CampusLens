@@ -41,41 +41,38 @@ export const Modal: React.FC<ModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Overlay background with smooth blur fade */}
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-black/60 backdrop-blur-md transition-opacity duration-200 ease-out animate-fade-in"
+        className="fixed inset-0 bg-on-surface/50 backdrop-blur-xs animate-fade-in"
       />
 
-      {/* Modal dialog box (Starts from scale(0.95) + opacity: 0, never scale(0)) */}
       <div
         className={cn(
-          'relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-gray-200 p-6 overflow-hidden z-10 animate-scale-in transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]',
+          'relative w-full max-w-lg bg-surface rounded-2xl shadow-xl border border-border-subtle p-6 overflow-hidden z-10 animate-scale-in',
           className
         )}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 pb-4 mb-4">
+        <div className="flex items-center justify-between border-b border-border-subtle pb-4 mb-4">
           {title ? (
-            <h3 className="text-lg font-extrabold text-gray-900 leading-none">{title}</h3>
+            <h3 className="text-lg font-bold text-on-surface leading-none">{title}</h3>
           ) : (
             <div />
           )}
           <button
+            type="button"
+            aria-label="Close modal"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-900 p-1.5 rounded-xl hover:bg-gray-100 transition-colors active:scale-95 cursor-pointer"
+            className="text-outline hover:text-on-surface p-1.5 rounded-xl hover:bg-surface-muted transition-[color,background-color,transform] duration-150 active:scale-95 cursor-pointer"
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="max-h-[70vh] overflow-y-auto pr-1">
+        <div className="max-h-[70dvh] overflow-y-auto pr-1 custom-scrollbar">
           {children}
         </div>
       </div>
     </div>
   );
 };
-

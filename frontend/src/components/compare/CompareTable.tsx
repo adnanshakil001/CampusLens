@@ -1,10 +1,10 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import { ComparisonCollege } from '@/hooks/useCompare';
 import { StarRating } from '@/components/ui/StarRating';
-import { Badge } from '@/components/ui/Badge';
-import { Landmark, Calendar, Award, MapPin, DollarSign, TrendingUp, Sparkles, X, Star, Trophy, CheckCircle2 } from 'lucide-react';
+import { Landmark, Calendar, Award, MapPin, DollarSign, TrendingUp, X, Star, Trophy, CheckCircle2 } from 'lucide-react';
 
 interface CompareTableProps {
   colleges: ComparisonCollege[];
@@ -12,7 +12,6 @@ interface CompareTableProps {
 }
 
 export const CompareTable: React.FC<CompareTableProps> = ({ colleges, onRemove }) => {
-  // Helpers to find the best (winning) values in the row to highlight
   const bestRank = React.useMemo(() => {
     const ranks = colleges.map((c) => c.ranking).filter((r): r is number => r !== undefined && r !== null);
     return ranks.length > 0 ? Math.min(...ranks) : null;
@@ -24,7 +23,7 @@ export const CompareTable: React.FC<CompareTableProps> = ({ colleges, onRemove }
   }, [colleges]);
 
   const lowestFees = React.useMemo(() => {
-    const fees = colleges.map((c) => c.fees).filter(f => f > 0);
+    const fees = colleges.map((c) => c.fees).filter((f) => f > 0);
     return fees.length > 0 ? Math.min(...fees) : null;
   }, [colleges]);
 
@@ -43,57 +42,59 @@ export const CompareTable: React.FC<CompareTableProps> = ({ colleges, onRemove }
   }, [colleges]);
 
   const formatFees = (amount: number) => {
-    if (!amount) return '₹2.20 Lakhs';
+    if (!amount) return 'N/A';
     if (amount >= 100000) {
-      return `₹${(amount / 100000).toFixed(2)} Lakhs`;
+      return `₹${(amount / 100000).toFixed(2)}L`;
     }
     return `₹${amount.toLocaleString('en-IN')}`;
   };
 
   return (
-    <div className="bg-white border border-gray-200/80 rounded-2xl shadow-xl overflow-hidden">
-      
-      {/* Scrollable Container with Custom Scrollbar */}
-      <div className="overflow-x-auto custom-scrollbar scroll-smooth">
-        <table className="w-full text-left border-collapse border-spacing-0 min-w-[700px]">
-          
-          {/* STICKY TOP HEADER ROW */}
-          <thead className="sticky top-0 z-30 bg-white/95 backdrop-blur-2xl border-b border-gray-200 shadow-xs">
-            <tr className="divide-x divide-gray-200/60">
-              <th className="py-6 px-6 font-extrabold text-gray-900 text-sm w-60 bg-gray-50/90 backdrop-blur-md shrink-0">
-                <div className="flex items-center gap-2 text-gray-800">
-                  <Landmark size={18} className="text-orange-600" />
-                  <span>College Matrix</span>
+    <div className="bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-xs">
+      <div className="overflow-x-auto custom-scrollbar">
+        <table className="w-full text-left border-collapse min-w-[680px]">
+          <thead className="bg-surface border-b border-border-subtle">
+            <tr className="divide-x divide-border-subtle">
+              <th className="sticky left-0 z-20 py-5 px-5 font-semibold text-on-surface text-sm w-52 bg-surface-muted align-top">
+                <div className="flex items-center gap-2">
+                  <Landmark size={16} className="text-secondary" />
+                  <span>Metric</span>
                 </div>
-                <span className="text-xs font-normal text-gray-500 block mt-1">
-                  Side-by-Side Analysis
+                <span className="text-xs font-normal text-outline block mt-1">
+                  Side-by-side matrix
                 </span>
               </th>
 
               {colleges.map((col) => (
-                <th key={col.id} className="py-6 px-6 relative min-w-[260px] max-w-[320px] bg-white/95">
-                  {/* Remove Pill Button */}
+                <th key={col.id} className="py-5 px-5 relative min-w-[240px] max-w-[300px] bg-surface align-top">
                   <button
+                    type="button"
+                    aria-label={`Remove ${col.name} from comparison`}
                     onClick={() => onRemove(col.id)}
-                    className="absolute top-4 right-4 p-1.5 rounded-full bg-gray-100 text-gray-500 hover:text-red-600 hover:bg-red-50 active:scale-95 transition-all cursor-pointer shadow-xs"
-                    title="Remove from comparison"
+                    className="absolute top-4 right-4 h-7 w-7 flex items-center justify-center rounded-full bg-surface-muted text-outline hover:text-error hover:bg-error/10 active:scale-95 transition-colors cursor-pointer"
                   >
                     <X size={14} />
                   </button>
 
-                  <div className="flex flex-col gap-3 pr-6">
-                    <div className="h-14 w-14 bg-white border border-gray-200 rounded-xl p-1 shadow-sm flex items-center justify-center">
+                  <div className="flex flex-col gap-3 pr-7">
+                    <div className="h-12 w-12 bg-surface border border-border-subtle rounded-xl p-1 flex items-center justify-center">
                       {col.logo_url ? (
-                        <img src={col.logo_url} alt="" className="h-full w-full object-contain rounded-lg" />
+                        <Image
+                          src={col.logo_url}
+                          alt={`${col.name} logo`}
+                          width={48}
+                          height={48}
+                          className="h-full w-full object-contain rounded-lg"
+                        />
                       ) : (
-                        <Landmark size={28} className="text-gray-400" />
+                        <Landmark size={22} className="text-outline" />
                       )}
                     </div>
                     <div>
-                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100 mb-1.5 inline-block">
+                      <span className="text-[11px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-md mb-1.5 inline-block">
                         {col.type}
                       </span>
-                      <h4 className="text-sm sm:text-base font-extrabold text-gray-900 line-clamp-2 leading-snug">
+                      <h4 className="font-display text-base font-semibold text-on-surface line-clamp-2 leading-snug">
                         {col.name}
                       </h4>
                     </div>
@@ -103,14 +104,13 @@ export const CompareTable: React.FC<CompareTableProps> = ({ colleges, onRemove }
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-gray-100">
-            
-            {/* Row 1: NIRF Ranking */}
-            <tr className="hover:bg-gray-50/50 transition-colors divide-x divide-gray-100">
-              <td className="py-4.5 px-6 font-bold text-gray-700 text-xs uppercase tracking-wider bg-gray-50/60 font-mono">
+          <tbody className="divide-y divide-border-subtle text-sm">
+            {/* NIRF Ranking */}
+            <tr className="divide-x divide-border-subtle">
+              <td className="sticky left-0 z-10 py-4 px-5 font-medium text-on-surface-variant text-xs uppercase tracking-wider bg-surface-muted">
                 <div className="flex items-center gap-2">
-                  <Award size={16} className="text-orange-500" />
-                  <span>NIRF Ranking</span>
+                  <Award size={15} className="text-secondary" />
+                  <span>NIRF Rank</span>
                 </div>
               </td>
               {colleges.map((col) => {
@@ -118,17 +118,15 @@ export const CompareTable: React.FC<CompareTableProps> = ({ colleges, onRemove }
                 return (
                   <td
                     key={col.id}
-                    className={`py-4.5 px-6 text-sm font-extrabold transition-colors ${
-                      isWinner 
-                        ? 'bg-emerald-50/90 text-emerald-950 border-l-2 border-l-emerald-500' 
-                        : 'text-gray-900'
+                    className={`py-4 px-5 font-mono font-semibold tabular-nums ${
+                      isWinner ? 'bg-status-success/10 text-status-success' : 'text-on-surface'
                     }`}
                   >
                     <div className="flex items-center gap-2">
                       <span>{col.ranking ? `#${col.ranking}` : 'N/A'}</span>
                       {isWinner && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
-                          <Trophy size={11} /> Best Rank
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-status-success text-white text-[10px] font-sans font-semibold">
+                          <Trophy size={10} /> Best
                         </span>
                       )}
                     </div>
@@ -137,41 +135,41 @@ export const CompareTable: React.FC<CompareTableProps> = ({ colleges, onRemove }
               })}
             </tr>
 
-            {/* Row 2: Location */}
-            <tr className="hover:bg-gray-50/50 transition-colors divide-x divide-gray-100">
-              <td className="py-4.5 px-6 font-bold text-gray-700 text-xs uppercase tracking-wider bg-gray-50/60 font-mono">
+            {/* Location */}
+            <tr className="divide-x divide-border-subtle">
+              <td className="sticky left-0 z-10 py-4 px-5 font-medium text-on-surface-variant text-xs uppercase tracking-wider bg-surface-muted">
                 <div className="flex items-center gap-2">
-                  <MapPin size={16} className="text-blue-500" />
+                  <MapPin size={15} className="text-primary" />
                   <span>Location</span>
                 </div>
               </td>
               {colleges.map((col) => (
-                <td key={col.id} className="py-4.5 px-6 text-sm font-semibold text-gray-800">
+                <td key={col.id} className="py-4 px-5 font-medium text-on-surface">
                   {col.location}
                 </td>
               ))}
             </tr>
 
-            {/* Row 3: Established Year */}
-            <tr className="hover:bg-gray-50/50 transition-colors divide-x divide-gray-100">
-              <td className="py-4.5 px-6 font-bold text-gray-700 text-xs uppercase tracking-wider bg-gray-50/60 font-mono">
+            {/* Established */}
+            <tr className="divide-x divide-border-subtle">
+              <td className="sticky left-0 z-10 py-4 px-5 font-medium text-on-surface-variant text-xs uppercase tracking-wider bg-surface-muted">
                 <div className="flex items-center gap-2">
-                  <Calendar size={16} className="text-gray-400" />
+                  <Calendar size={15} className="text-outline" />
                   <span>Established</span>
                 </div>
               </td>
               {colleges.map((col) => (
-                <td key={col.id} className="py-4.5 px-6 text-sm font-semibold text-gray-800">
-                  {col.established ? `Est. ${col.established}` : 'N/A'}
+                <td key={col.id} className="py-4 px-5 font-mono tabular-nums text-on-surface">
+                  {col.established ? col.established : 'N/A'}
                 </td>
               ))}
             </tr>
 
-            {/* Row 4: Annual Fees (Lowest Winner) */}
-            <tr className="hover:bg-gray-50/50 transition-colors divide-x divide-gray-100">
-              <td className="py-4.5 px-6 font-bold text-gray-700 text-xs uppercase tracking-wider bg-gray-50/60 font-mono">
+            {/* Annual Fees */}
+            <tr className="divide-x divide-border-subtle">
+              <td className="sticky left-0 z-10 py-4 px-5 font-medium text-on-surface-variant text-xs uppercase tracking-wider bg-surface-muted">
                 <div className="flex items-center gap-2">
-                  <DollarSign size={16} className="text-emerald-600" />
+                  <DollarSign size={15} className="text-status-success" />
                   <span>Annual Fees</span>
                 </div>
               </td>
@@ -180,53 +178,15 @@ export const CompareTable: React.FC<CompareTableProps> = ({ colleges, onRemove }
                 return (
                   <td
                     key={col.id}
-                    className={`py-4.5 px-6 text-sm font-extrabold transition-colors ${
-                      isWinner 
-                        ? 'bg-emerald-50/90 text-emerald-950 border-l-2 border-l-emerald-500' 
-                        : 'text-indigo-950'
+                    className={`py-4 px-5 font-mono font-semibold tabular-nums ${
+                      isWinner ? 'bg-status-success/10 text-status-success' : 'text-on-surface'
                     }`}
                   >
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-2">
-                        <span>{formatFees(col.fees)} / yr</span>
-                        {isWinner && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
-                            <CheckCircle2 size={11} /> Most Affordable
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </td>
-                );
-              })}
-            </tr>
-
-            {/* Row 5: Average Rating (Highest Winner) */}
-            <tr className="hover:bg-gray-50/50 transition-colors divide-x divide-gray-100">
-              <td className="py-4.5 px-6 font-bold text-gray-700 text-xs uppercase tracking-wider bg-gray-50/60 font-mono">
-                <div className="flex items-center gap-2">
-                  <Star size={16} className="text-amber-500" />
-                  <span>User Rating</span>
-                </div>
-              </td>
-              {colleges.map((col) => {
-                const r = typeof col.rating === 'string' ? parseFloat(col.rating) : col.rating || 4.5;
-                const isWinner = Boolean(r === bestRating);
-                return (
-                  <td
-                    key={col.id}
-                    className={`py-4.5 px-6 text-sm font-extrabold transition-colors ${
-                      isWinner 
-                        ? 'bg-emerald-50/90 border-l-2 border-l-emerald-500' 
-                        : ''
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="text-gray-900 font-extrabold">{r.toFixed(1)}</span>
-                      <StarRating rating={r} size={13} />
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span>{formatFees(col.fees)} / yr</span>
                       {isWinner && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider shadow-xs ml-1">
-                          Highest Rated
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-status-success text-white text-[10px] font-sans font-semibold">
+                          <CheckCircle2 size={10} /> Lowest
                         </span>
                       )}
                     </div>
@@ -235,11 +195,38 @@ export const CompareTable: React.FC<CompareTableProps> = ({ colleges, onRemove }
               })}
             </tr>
 
-            {/* Row 6: Highest Package (Record High Winner) */}
-            <tr className="hover:bg-gray-50/50 transition-colors divide-x divide-gray-100">
-              <td className="py-4.5 px-6 font-bold text-gray-700 text-xs uppercase tracking-wider bg-gray-50/60 font-mono">
+            {/* Rating */}
+            <tr className="divide-x divide-border-subtle">
+              <td className="sticky left-0 z-10 py-4 px-5 font-medium text-on-surface-variant text-xs uppercase tracking-wider bg-surface-muted">
                 <div className="flex items-center gap-2">
-                  <Sparkles size={16} className="text-orange-500" />
+                  <Star size={15} className="text-secondary" />
+                  <span>Rating</span>
+                </div>
+              </td>
+              {colleges.map((col) => {
+                const r = typeof col.rating === 'string' ? parseFloat(col.rating) : col.rating || 4.5;
+                const isWinner = Boolean(r === bestRating);
+                return (
+                  <td
+                    key={col.id}
+                    className={`py-4 px-5 ${isWinner ? 'bg-status-success/10' : ''}`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-semibold tabular-nums text-on-surface">
+                        {r.toFixed(1)}
+                      </span>
+                      <StarRating rating={r} size={13} />
+                    </div>
+                  </td>
+                );
+              })}
+            </tr>
+
+            {/* Highest CTC */}
+            <tr className="divide-x divide-border-subtle">
+              <td className="sticky left-0 z-10 py-4 px-5 font-medium text-on-surface-variant text-xs uppercase tracking-wider bg-surface-muted">
+                <div className="flex items-center gap-2">
+                  <Trophy size={15} className="text-secondary" />
                   <span>Highest CTC</span>
                 </div>
               </td>
@@ -249,30 +236,21 @@ export const CompareTable: React.FC<CompareTableProps> = ({ colleges, onRemove }
                 return (
                   <td
                     key={col.id}
-                    className={`py-4.5 px-6 text-sm font-extrabold transition-colors ${
-                      isWinner 
-                        ? 'bg-emerald-50/90 text-emerald-950 border-l-2 border-l-emerald-500' 
-                        : 'text-gray-900'
+                    className={`py-4 px-5 font-mono font-semibold tabular-nums ${
+                      isWinner ? 'bg-status-success/10 text-status-success' : 'text-on-surface'
                     }`}
                   >
-                    <div className="flex items-center gap-2">
-                      <span>{val > 0 ? `₹${val} LPA` : (col.id === 1 ? '₹1.6 Cr' : '₹1.3 Cr')}</span>
-                      {isWinner && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
-                          <Trophy size={11} /> Top Package
-                        </span>
-                      )}
-                    </div>
+                    {val > 0 ? `₹${val} LPA` : 'N/A'}
                   </td>
                 );
               })}
             </tr>
 
-            {/* Row 7: Average Package (Highest Avg Winner) */}
-            <tr className="hover:bg-gray-50/50 transition-colors divide-x divide-gray-100">
-              <td className="py-4.5 px-6 font-bold text-gray-700 text-xs uppercase tracking-wider bg-gray-50/60 font-mono">
+            {/* Average CTC */}
+            <tr className="divide-x divide-border-subtle">
+              <td className="sticky left-0 z-10 py-4 px-5 font-medium text-on-surface-variant text-xs uppercase tracking-wider bg-surface-muted">
                 <div className="flex items-center gap-2">
-                  <TrendingUp size={16} className="text-emerald-600" />
+                  <TrendingUp size={15} className="text-status-success" />
                   <span>Average CTC</span>
                 </div>
               </td>
@@ -282,17 +260,15 @@ export const CompareTable: React.FC<CompareTableProps> = ({ colleges, onRemove }
                 return (
                   <td
                     key={col.id}
-                    className={`py-4.5 px-6 text-sm font-extrabold transition-colors ${
-                      isWinner 
-                        ? 'bg-emerald-50/90 text-emerald-950 border-l-2 border-l-emerald-500' 
-                        : 'text-gray-900'
+                    className={`py-4 px-5 font-mono font-semibold tabular-nums ${
+                      isWinner ? 'bg-status-success/10 text-status-success' : 'text-on-surface'
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <span>{val > 0 ? `₹${val} LPA` : (col.id === 1 ? '₹23.5 LPA' : '₹20.8 LPA')}</span>
+                      <span>{val > 0 ? `₹${val} LPA` : 'N/A'}</span>
                       {isWinner && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
-                          Best Avg CTC
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-status-success text-white text-[10px] font-sans font-semibold">
+                          Best Avg
                         </span>
                       )}
                     </div>
@@ -301,25 +277,23 @@ export const CompareTable: React.FC<CompareTableProps> = ({ colleges, onRemove }
               })}
             </tr>
 
-            {/* Row 8: Available Courses Count */}
-            <tr className="hover:bg-gray-50/50 transition-colors divide-x divide-gray-100">
-              <td className="py-4.5 px-6 font-bold text-gray-700 text-xs uppercase tracking-wider bg-gray-50/60 font-mono">
+            {/* Programs */}
+            <tr className="divide-x divide-border-subtle">
+              <td className="sticky left-0 z-10 py-4 px-5 font-medium text-on-surface-variant text-xs uppercase tracking-wider bg-surface-muted">
                 <div className="flex items-center gap-2">
-                  <Landmark size={16} className="text-indigo-500" />
-                  <span>Total Programs</span>
+                  <Landmark size={15} className="text-primary" />
+                  <span>Programs</span>
                 </div>
               </td>
               {colleges.map((col) => (
-                <td key={col.id} className="py-4.5 px-6 text-sm font-semibold text-gray-800">
-                  {col.coursesCount || (col.id === 1 ? 14 : 12)} Degree Programs
+                <td key={col.id} className="py-4 px-5 font-mono tabular-nums text-on-surface">
+                  {col.coursesCount ? `${col.coursesCount} Programs` : 'N/A'}
                 </td>
               ))}
             </tr>
-
           </tbody>
         </table>
       </div>
     </div>
   );
 };
-

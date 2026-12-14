@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import compression from 'compression';
 import dotenv from 'dotenv';
 import authRoutes from './routes/auth.routes';
 import collegesRoutes from './routes/colleges.routes';
@@ -18,6 +19,7 @@ const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
 
 // Global middleware
 app.use(helmet());
+app.use(compression());
 app.use(
   cors({
     origin: CORS_ORIGIN,

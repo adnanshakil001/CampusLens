@@ -1,13 +1,15 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import { useSearchParams, useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 import { useCompareColleges, ComparisonCollege } from '@/hooks/useCompare';
 import { CompareTable } from '@/components/compare/CompareTable';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Modal } from '@/components/ui/Modal';
-import { GitCompare, Plus, ArrowLeft, Trash2, Landmark, Search, Check, Sparkles, Trophy } from 'lucide-react';
+import { GitCompare, Plus, ArrowLeft, Trash2, Landmark, Search, Check, Trophy } from 'lucide-react';
 import Link from 'next/link';
 
 // Available colleges library for manual adding / picker
@@ -216,14 +218,14 @@ function CompareContent() {
   }, [searchQuery]);
 
   return (
-    <div className="flex-grow bg-[#faf9f8] text-foreground py-12 min-h-screen font-sans">
+    <div className="flex-grow bg-background text-on-surface py-10 min-h-screen font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8">
         
-        {/* Breadcrumb back navigation link & Actions */}
+        {/* Breadcrumb & Actions */}
         <div className="flex items-center justify-between gap-4">
           <Link
             href="/colleges"
-            className="inline-flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-orange-600 transition-colors active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors active:scale-[0.97]"
           >
             <ArrowLeft size={14} />
             <span>Back to Directory</span>
@@ -236,7 +238,7 @@ function CompareContent() {
                   variant="outline"
                   size="sm"
                   onClick={() => setIsAddModalOpen(true)}
-                  className="border-orange-200 text-orange-600 hover:bg-orange-50 rounded-xl flex items-center gap-1.5 active:scale-95"
+                  className="flex items-center gap-1.5"
                 >
                   <Plus size={14} />
                   <span>Add University</span>
@@ -246,8 +248,11 @@ function CompareContent() {
               <Button
                 variant="outline"
                 size="sm"
-                className="text-red-600 border-gray-200 hover:bg-red-50 hover:border-red-200 rounded-xl flex items-center gap-1.5 active:scale-95"
-                onClick={handleClearAll}
+                className="text-error border-border-subtle hover:bg-error/5 hover:border-error/30 flex items-center gap-1.5"
+                onClick={() => {
+                  handleClearAll();
+                  toast('Cleared comparison matrix');
+                }}
               >
                 <Trash2 size={14} />
                 <span>Clear Matrix</span>
@@ -256,116 +261,113 @@ function CompareContent() {
           )}
         </div>
 
-        {/* Title Details Heading */}
-        <div className="flex flex-col gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/10 text-orange-700 text-xs font-extrabold uppercase tracking-widest w-fit border border-orange-500/20">
-            <GitCompare size={14} className="text-orange-600" />
-            Side-By-Side Matrix
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-gray-900">
+        {/* Title Heading */}
+        <div className="flex flex-col gap-2 pb-6 border-b border-border-subtle">
+          <p className="text-xs font-semibold uppercase tracking-wider text-secondary">
+            Side-by-Side Matrix
+          </p>
+          <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-on-surface">
             College Comparison Engine
           </h1>
-          <p className="text-sm sm:text-base text-gray-600 font-normal max-w-2xl leading-relaxed">
-            Select up to 3 colleges to compare tuition fee structures, NIRF national ranks, average CTC placement offers, and degree programs.
+          <p className="text-sm sm:text-base text-on-surface-variant max-w-2xl leading-relaxed">
+            Select up to 3 colleges to compare tuition fees, NIRF ranks, average CTC placement offers, and degree programs.
           </p>
         </div>
 
         {/* Dynamic comparison states */}
         {isLoading ? (
-          <div className="bg-white rounded-2xl border border-gray-200 p-8 flex flex-col gap-4 shadow-sm animate-pulse">
-            <Skeleton className="h-24 w-full rounded-xl bg-gray-200" />
-            <Skeleton className="h-12 w-full rounded-lg bg-gray-200" />
-            <Skeleton className="h-12 w-full rounded-lg bg-gray-200" />
+          <div className="bg-surface rounded-2xl border border-border-subtle p-8 flex flex-col gap-4">
+            <Skeleton className="h-24 w-full rounded-xl" />
+            <Skeleton className="h-12 w-full rounded-lg" />
+            <Skeleton className="h-12 w-full rounded-lg" />
           </div>
         ) : displayColleges.length > 0 ? (
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-xs font-extrabold text-gray-500 uppercase tracking-wider">
-                Comparing {displayColleges.length} of 3 Maximum Universities
+              <p className="text-xs font-semibold text-outline uppercase tracking-wider tabular-nums">
+                Comparing {displayColleges.length} of 3 Universities
               </p>
               
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 flex-wrap">
                 {displayColleges.length < 3 && (
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => setIsAddModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 active:scale-95 transition-all cursor-pointer shadow-xs"
+                    className="flex items-center gap-1.5"
                   >
                     <Plus size={13} />
                     <span>Add {3 - displayColleges.length} More</span>
-                  </button>
+                  </Button>
                 )}
 
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold w-fit">
-                  <Trophy size={13} className="text-emerald-600" />
-                  <span>Green highlights indicate top category performance</span>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-status-success/10 text-status-success border border-status-success/20 text-xs font-semibold">
+                  <Trophy size={13} />
+                  <span>Green cells mark top performance</span>
                 </div>
               </div>
             </div>
             
-            {/* Matrices Table Grid */}
             <CompareTable colleges={displayColleges} onRemove={handleRemoveCollege} />
-
           </div>
         ) : (
-          /* EMPTY STATE PANEL — User Selects / Adds Colleges */
-          <div className="bg-white border border-gray-200/80 p-12 sm:p-16 text-center rounded-3xl shadow-xs flex flex-col items-center gap-6 max-w-2xl mx-auto w-full">
-            <div className="h-20 w-20 rounded-3xl bg-orange-50 border border-orange-100 flex items-center justify-center text-orange-600 shadow-inner">
-              <GitCompare size={38} />
+          <div className="bg-surface border border-border-subtle p-10 sm:p-14 text-center rounded-2xl flex flex-col items-center gap-6 max-w-2xl mx-auto w-full">
+            <div className="h-16 w-16 rounded-2xl bg-surface-muted border border-border-subtle flex items-center justify-center text-primary">
+              <GitCompare size={30} />
             </div>
 
             <div className="flex flex-col gap-2 max-w-md">
-              <h3 className="text-2xl font-extrabold text-gray-900">No Colleges Selected</h3>
-              <p className="text-sm font-medium text-gray-600 leading-relaxed">
-                Add up to 3 colleges side-by-side to evaluate tuition fees, NIRF ranks, and CTC placement packages.
+              <h3 className="font-display text-2xl font-semibold text-on-surface">No Colleges Selected</h3>
+              <p className="text-sm text-on-surface-variant leading-relaxed">
+                Add up to 3 colleges side by side to evaluate tuition fees, NIRF ranks, and CTC placement packages.
               </p>
             </div>
 
-            {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
               <Button
                 variant="primary"
                 onClick={() => setIsAddModalOpen(true)}
-                className="w-full sm:w-auto rounded-xl px-7 py-3 font-bold flex items-center justify-center gap-2 active:scale-95 shadow-md"
+                className="w-full sm:w-auto flex items-center justify-center gap-2"
               >
-                <Plus size={18} />
+                <Plus size={16} />
                 <span>Add College to Compare</span>
               </Button>
 
               <Link href="/colleges" className="w-full sm:w-auto">
-                <Button variant="outline" className="w-full sm:w-auto rounded-xl px-6 py-3 font-bold active:scale-95">
+                <Button variant="outline" className="w-full sm:w-auto">
                   Browse Directory
                 </Button>
               </Link>
             </div>
 
-            {/* Quick Sample Comparisons */}
-            <div className="pt-6 border-t border-gray-100 w-full flex flex-col items-center gap-3">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-gray-400 flex items-center gap-1">
-                <Sparkles size={12} className="text-orange-500" />
-                Popular Quick Comparisons
+            <div className="pt-6 border-t border-border-subtle w-full flex flex-col items-center gap-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-outline">
+                Popular Comparisons
               </span>
               <div className="flex flex-wrap justify-center gap-2">
                 <button
+                  type="button"
                   onClick={() => router.push('/compare?ids=1,2,3')}
-                  className="px-3 py-1.5 rounded-full bg-gray-100 hover:bg-orange-50 hover:text-orange-700 text-xs font-bold text-gray-700 transition-all border border-gray-200/80 active:scale-95 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-surface-muted hover:bg-border-subtle/70 text-xs font-semibold text-on-surface transition-colors border border-border-subtle active:scale-[0.97] cursor-pointer"
                 >
                   IIT Bombay vs BITS Pilani vs NIT Trichy
                 </button>
                 <button
+                  type="button"
                   onClick={() => router.push('/compare?ids=1,4')}
-                  className="px-3 py-1.5 rounded-full bg-gray-100 hover:bg-orange-50 hover:text-orange-700 text-xs font-bold text-gray-700 transition-all border border-gray-200/80 active:scale-95 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-surface-muted hover:bg-border-subtle/70 text-xs font-semibold text-on-surface transition-colors border border-border-subtle active:scale-[0.97] cursor-pointer"
                 >
                   IIT Bombay vs IIIT Hyderabad
                 </button>
                 <button
+                  type="button"
                   onClick={() => router.push('/compare?ids=5,6')}
-                  className="px-3 py-1.5 rounded-full bg-gray-100 hover:bg-orange-50 hover:text-orange-700 text-xs font-bold text-gray-700 transition-all border border-gray-200/80 active:scale-95 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-surface-muted hover:bg-border-subtle/70 text-xs font-semibold text-on-surface transition-colors border border-border-subtle active:scale-[0.97] cursor-pointer"
                 >
                   DTU Delhi vs COEP Pune
                 </button>
               </div>
             </div>
-
           </div>
         )}
 
@@ -375,59 +377,63 @@ function CompareContent() {
           onClose={() => setIsAddModalOpen(false)}
           title="Select a University to Compare"
         >
-          <div className="flex flex-col gap-4 py-2">
-            {/* Search Input inside Modal */}
+          <div className="flex flex-col gap-4 py-1">
             <div className="relative">
-              <Search size={16} className="absolute left-3.5 top-3.5 text-gray-400 pointer-events-none" />
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-outline pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search college name, state, or type..."
-                className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-900 placeholder:text-gray-400 outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+                aria-label="Search colleges to compare"
+                className="w-full h-10 pl-10 pr-4 bg-background border border-border-subtle rounded-xl text-sm text-on-surface placeholder:text-outline outline-none focus:ring-2 focus:ring-primary/15 focus:border-primary"
               />
             </div>
 
-            {/* List of Selectable Colleges */}
-            <div className="flex flex-col gap-2 max-h-[350px] overflow-y-auto pr-1">
+            <div className="flex flex-col gap-2 max-h-[340px] overflow-y-auto pr-1 custom-scrollbar">
               {filteredPickerColleges.map((col) => {
                 const isSelected = collegeIds.includes(col.id);
                 return (
-                  <div
+                  <button
                     key={col.id}
-                    onClick={() => !isSelected && handleAddCollege(col.id)}
-                    className={`p-3 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
+                    type="button"
+                    disabled={isSelected}
+                    onClick={() => {
+                      handleAddCollege(col.id);
+                      toast.success(`Added ${col.name}`);
+                    }}
+                    className={`w-full text-left p-3 rounded-xl border transition-colors flex items-center justify-between gap-3 ${
                       isSelected
-                        ? 'bg-gray-50 border-gray-200 opacity-60 pointer-events-none'
-                        : 'bg-white border-gray-200 hover:border-orange-400 hover:bg-orange-50/50 active:scale-[0.99]'
+                        ? 'bg-surface-muted border-border-subtle opacity-60 cursor-not-allowed'
+                        : 'bg-surface border-border-subtle hover:border-primary/40 hover:bg-surface-muted/60 cursor-pointer'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 bg-gray-100 rounded-lg p-1 border border-gray-200 flex items-center justify-center shrink-0">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="h-10 w-10 bg-surface rounded-lg p-1 border border-border-subtle flex items-center justify-center shrink-0">
                         {col.logo_url ? (
-                          <img src={col.logo_url} alt="" className="h-full w-full object-contain rounded" />
+                          <Image src={col.logo_url} alt="" width={36} height={36} className="h-full w-full object-contain rounded" />
                         ) : (
-                          <Landmark size={20} className="text-gray-400" />
+                          <Landmark size={18} className="text-outline" />
                         )}
                       </div>
-                      <div>
-                        <h5 className="text-sm font-bold text-gray-900 leading-snug">{col.name}</h5>
-                        <p className="text-xs text-gray-500">{col.location} • NIRF #{col.ranking || 'N/A'}</p>
+                      <div className="min-w-0">
+                        <h5 className="text-sm font-semibold text-on-surface leading-snug truncate">{col.name}</h5>
+                        <p className="text-xs text-outline truncate font-mono tabular-nums">{col.location} • NIRF #{col.ranking || 'N/A'}</p>
                       </div>
                     </div>
 
-                    <div>
+                    <div className="shrink-0">
                       {isSelected ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md">
-                          <Check size={14} /> Added
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-status-success bg-status-success/10 px-2 py-1 rounded-md">
+                          <Check size={13} /> Added
                         </span>
                       ) : (
-                        <span className="text-xs font-extrabold text-orange-600 bg-orange-50 hover:bg-orange-100 px-3 py-1.5 rounded-lg border border-orange-200 transition-colors">
+                        <span className="text-xs font-semibold text-primary bg-primary/10 px-3 py-1 rounded-lg">
                           + Add
                         </span>
                       )}
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -442,8 +448,8 @@ function CompareContent() {
 export default function ComparePage() {
   return (
     <React.Suspense fallback={
-      <div className="flex-grow bg-[#faf9f8] py-24 min-h-screen flex items-center justify-center">
-        <div className="text-sm font-bold text-gray-500 animate-pulse">Loading Comparison Matrix...</div>
+      <div className="flex-grow bg-background py-24 min-h-screen flex items-center justify-center">
+        <div className="text-sm font-medium text-outline">Loading comparison matrix...</div>
       </div>
     }>
       <CompareContent />

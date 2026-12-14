@@ -7,7 +7,8 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { apiFetch } from '@/lib/api';
 import { signIn } from 'next-auth/react';
-import { GraduationCap, Sparkles, User, Lock, Mail, ShieldAlert, ArrowRight } from 'lucide-react';
+import { toast } from 'sonner';
+import { GraduationCap, ShieldAlert, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 export default function SignupPage() {
@@ -59,32 +60,30 @@ export default function SignupPage() {
         if (signinRes?.error) {
           router.push('/auth/login?registered=true');
         } else {
+          toast.success('Account created');
           router.push('/dashboard');
           router.refresh();
         }
       }
-    } catch (err: any) {
-      setError(err.message || 'Registration failed. Try again.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Registration failed. Try again.');
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="flex-grow bg-[#fcf9f8] flex items-center justify-center py-16 px-4 min-h-screen">
-      <Card className="bg-white border-border-subtle p-8 rounded-2xl shadow-xl max-w-md w-full flex flex-col gap-6 relative overflow-hidden">
-        
-        {/* Decorative Top Accent */}
-        <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-primary via-primary-container to-secondary" />
-
-        {/* Brand Header */}
-        <div className="flex flex-col items-center text-center gap-3">
-          <GraduationCap className="h-12 w-12 text-primary animate-bounce" />
-          <h2 className="text-2xl font-extrabold text-on-surface font-sans">
+    <div className="flex-grow bg-background flex items-center justify-center py-16 px-4 min-h-screen">
+      <Card hoverable={false} className="bg-surface border-border-subtle p-8 rounded-2xl shadow-sm max-w-md w-full flex flex-col gap-6">
+        <div className="flex flex-col items-center text-center gap-2.5">
+          <div className="h-11 w-11 rounded-xl bg-primary flex items-center justify-center text-white">
+            <GraduationCap className="h-6 w-6" />
+          </div>
+          <h1 className="font-display text-2xl font-semibold text-on-surface">
             Create your Account
-          </h2>
-          <p className="text-sm font-semibold text-on-surface-variant max-w-xs">
-            Start saving colleges and comparing matrices side-by-side!
+          </h1>
+          <p className="text-sm text-on-surface-variant max-w-xs leading-relaxed">
+            Start saving colleges and comparing institutions side by side.
           </p>
         </div>
 

@@ -403,7 +403,11 @@ The institution remains a top choice for students looking to secure standard-set
       ));
 
       // Seed cutoffs for 4 branches * 3 categories in parallel
-      const examName = nameLower.includes('iit') ? 'JEE Advanced' : 'JEE Main';
+      let examName = 'JEE Main';
+      if (nameLower.includes('iit')) examName = 'JEE Advanced';
+      else if (nameLower.includes('bits') || nameLower.includes('birla institute of technology and science')) examName = 'BITSAT';
+      else if (nameLower.includes('vit') || nameLower.includes('vellore institute of technology')) examName = 'VITEEE';
+      else if (nameLower.includes('srm')) examName = 'SRMJEEE';
       const baseRank = nameLower.includes('iit') ? 100 * i : 1500 * i;
       
       const branches = [

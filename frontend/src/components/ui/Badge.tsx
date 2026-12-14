@@ -14,7 +14,7 @@ export const Badge: React.FC<BadgeProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider',
+        'inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold tracking-tight',
         {
           'bg-primary/10 text-primary': variant === 'primary',
           'bg-secondary/10 text-secondary': variant === 'secondary',

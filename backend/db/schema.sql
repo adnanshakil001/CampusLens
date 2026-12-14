@@ -137,3 +137,6 @@ CREATE INDEX IF NOT EXISTS idx_reviews_college_id ON reviews(college_id);
 CREATE INDEX IF NOT EXISTS idx_predictor_cutoffs_exam ON predictor_cutoffs(exam, rank_cutoff);
 CREATE INDEX IF NOT EXISTS idx_questions_created_at ON questions(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_answers_question_id ON answers(question_id);
+CREATE INDEX IF NOT EXISTS idx_votes_question_id ON votes(question_id) WHERE question_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_votes_answer_id ON votes(answer_id) WHERE answer_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_colleges_ranking_rating ON colleges(ranking ASC NULLS LAST, rating DESC);
