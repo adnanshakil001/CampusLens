@@ -1,39 +1,46 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter, Newsreader, JetBrains_Mono } from 'next/font/google';
-import { Toaster } from 'sonner';
+import type * as React from 'react';
 import { AppProviders } from '@/components/providers/AppProviders';
+import { ThemedToaster } from '@/components/providers/ThemedToaster';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { SkipLink } from '@/components/layout/SkipLink';
+import { getSiteUrl } from '@/lib/site';
 import './globals.css';
 
 const inter = Inter({
   variable: '--font-inter',
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
 });
 
 const newsreader = Newsreader({
   variable: '--font-newsreader',
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
+  weight: ['500', '600'],
+  display: 'swap',
 });
 
 const jetbrainsMono = JetBrains_Mono({
   variable: '--font-jetbrains-mono',
   subsets: ['latin'],
   weight: ['400', '500', '600'],
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: 'CampusLens · Indian College Discovery & Cutoff Engine',
     template: '%s · CampusLens',
   },
-  description: 'Compare verified NIRF rankings, tuition fees, placement packages, and entrance exam cutoffs across Indian colleges.',
+  description: 'Compare NIRF rankings, tuition fees, placement packages, and entrance exam cutoffs across Indian colleges.',
   keywords: ['Indian colleges', 'NIRF ranking', 'JEE cutoff predictor', 'college comparison', 'CampusLens'],
   openGraph: {
     title: 'CampusLens · Indian College Discovery & Cutoff Engine',
-    description: 'Compare verified NIRF rankings, tuition fees, placement packages, and entrance exam cutoffs across Indian colleges.',
+    description: 'Compare NIRF rankings, tuition fees, placement packages, and entrance exam cutoffs across Indian colleges.',
     type: 'website',
     locale: 'en_IN',
     siteName: 'CampusLens',
@@ -41,8 +48,20 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'CampusLens · Indian College Discovery & Cutoff Engine',
-    description: 'Compare verified NIRF rankings, tuition fees, placement packages, and entrance exam cutoffs across Indian colleges.',
+    description: 'Compare NIRF rankings, tuition fees, placement packages, and entrance exam cutoffs across Indian colleges.',
   },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
+  colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F7F4EE' },
+    { media: '(prefers-color-scheme: dark)', color: '#0A101E' },
+  ],
 };
 
 export default function RootLayout({
@@ -52,28 +71,23 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="en-IN"
       className={`${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
+      <body className="min-h-dvh flex flex-col bg-background text-foreground font-sans">
         <AppProviders>
+          <SkipLink />
           <Header />
-          <main className="flex-grow flex flex-col w-full">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="flex w-full flex-1 flex-col outline-none"
+          >
             {children}
           </main>
           <Footer />
-          <Toaster
-            position="bottom-right"
-            richColors
-            toastOptions={{
-              style: {
-                fontFamily: 'var(--font-inter), sans-serif',
-                borderRadius: '12px',
-                border: '1px solid var(--border-subtle)',
-              },
-            }}
-          />
+          <ThemedToaster />
         </AppProviders>
       </body>
     </html>

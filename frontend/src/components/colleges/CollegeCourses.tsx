@@ -1,86 +1,146 @@
+'use client';
+
 import * as React from 'react';
-import { Course } from '@/hooks/useCollege';
-import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
 import { BookOpen } from 'lucide-react';
+import type { Course } from '@/hooks/useCollege';
+import { Badge } from '@/components/ui/Badge';
+import { formatINR } from '@/lib/format';
 
 interface CollegeCoursesProps {
   courses: Course[];
 }
 
+type LevelFilter = 'All' | 'UG' | 'PG';
+
+/**
+ * Courses panel: editorial rows that stack on mobile and align into a ledger
+ * on md+. Fees are printed exactly as stored (not annualised).
+ */
 export const CollegeCourses: React.FC<CollegeCoursesProps> = ({ courses }) => {
-  const [levelFilter, setLevelFilter] = React.useState<'All' | 'UG' | 'PG'>('All');
+  const [levelFilter, setLevelFilter] = React.useState<LevelFilter>('All');
 
   const filteredCourses = React.useMemo(() => {
     if (levelFilter === 'All') return courses;
-    return courses.filter((c) => c.level === levelFilter);
+    return courses.filter((course) => course.level === levelFilter);
   }, [courses, levelFilter]);
 
-  const formatFees = (amount: number) => {
-    return `₹${amount.toLocaleString('en-IN')}`;
-  };
-
   return (
-    <Card className="bg-white border-border-subtle p-6 rounded-xl shadow-sm">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-border-subtle/80">
-        <div>
-          <h3 className="text-xl font-bold text-on-surface">Available Courses & Fees</h3>
-          <p className="text-xs font-semibold text-on-surface-variant mt-1">
-            Browse through under-graduate and post-graduate engineering courses offered by the institute.
+    <section aria-labelledby="courses-heading" className="flex flex-col gap-5">
+      <header className="flex flex-col gap-4 border-b border-border-subtle pb-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-1.5">
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-secondary-text">
+            02 — Courses &amp; fees
+          </p>
+          <h2
+            id="courses-heading"
+            className="font-display text-2xl font-semibold tracking-tight text-on-surface sm:text-3xl"
+          >
+            Programs on the record
+          </h2>
+          <p className="max-w-xl text-sm leading-relaxed text-on-surface-variant text-pretty">
+            Seats and fees are printed as stored for each program. A missing value reads “Not
+            listed”; fees are not annualised or estimated.
           </p>
         </div>
 
-        {/* Tab Filters */}
-        <div className="flex bg-surface-muted p-1 rounded-xl border border-border-subtle">
-          {(['All', 'UG', 'PG'] as const).map((lvl) => (
-            <button
-              key={lvl}
-              onClick={() => setLevelFilter(lvl)}
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 ${
-                levelFilter === lvl
-                  ? 'bg-primary text-white shadow-sm'
-                  : 'text-on-surface-variant hover:text-primary'
-              }`}
-            >
-              {lvl === 'All' ? 'All Degrees' : lvl === 'UG' ? 'Undergraduate' : 'Postgraduate'}
-            </button>
-          ))}
+        <div
+          role="group"
+          aria-label="Filter courses by degree level"
+          className="flex w-fit max-w-full flex-wrap items-center gap-1 rounded-xl border border-border-subtle bg-surface-muted p-1"
+        >
+          {(['All', 'UG', 'PG'] as const).map((level) => {
+            const isActive = levelFilter === level;
+            return (
+              <button
+                key={level}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setLevelFilter(level)}
+                className={
+                  isActive
+                    ? 'cursor-pointer rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-on-surface shadow-[var(--shadow-card)] transition-colors duration-150 ease-[var(--ease-out)]'
+                    : 'cursor-pointer rounded-lg border border-transparent px-3 py-1.5 text-xs font-semibold text-on-surface-variant transition-colors duration-150 ease-[var(--ease-out)] hover:bg-surface/60 hover:text-on-surface'
+                }
+              >
+                {level === 'All' ? 'All degrees' : level === 'UG' ? 'Undergraduate' : 'Postgraduate'}
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </header>
 
-      {filteredCourses.length > 0 ? (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr className="border-b border-border-subtle text-outline uppercase tracking-wider text-xs font-bold">
-                <th className="py-3 px-4">Course Name</th>
-                <th className="py-3 px-4">Degree</th>
-                <th className="py-3 px-4">Duration</th>
-                <th className="py-3 px-4">Seat Intake</th>
-                <th className="py-3 px-4 text-right">Annual Fees</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredCourses.map((c) => (
-                <tr key={c.id} className="border-b border-border-subtle/40 hover:bg-surface-muted/40 transition-colors">
-                  <td className="py-4 px-4 font-bold text-on-surface">{c.name}</td>
-                  <td className="py-4 px-4">
-                    <Badge variant={c.level === 'UG' ? 'primary' : 'secondary'}>{c.level}</Badge>
-                  </td>
-                  <td className="py-4 px-4 font-semibold text-on-surface-variant">{c.duration}</td>
-                  <td className="py-4 px-4 font-semibold text-on-surface-variant">{c.intake || 'N/A'} Seats</td>
-                  <td className="py-4 px-4 text-right font-extrabold text-primary">{formatFees(c.fees)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {filteredCourses.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-border-subtle bg-surface px-6 py-12 text-center shadow-[var(--shadow-card)]">
+          <BookOpen aria-hidden="true" size={26} className="text-outline" />
+          <p className="font-display text-xl font-semibold text-on-surface">
+            No {levelFilter === 'All' ? '' : `${levelFilter} `}courses recorded
+          </p>
+          <p className="max-w-sm text-sm leading-relaxed text-on-surface-variant">
+            The directory has no program rows for this selection. Try another degree level.
+          </p>
         </div>
       ) : (
-        <div className="text-center py-12 flex flex-col items-center gap-3">
-          <BookOpen size={36} className="text-outline/40" />
-          <p className="text-sm font-bold text-on-surface">No courses available for selected degree level.</p>
+        <div className="overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-[var(--shadow-card)]">
+          <div
+            aria-hidden="true"
+            className="hidden grid-cols-[minmax(0,2.2fr)_5rem_7rem_6rem_minmax(0,1fr)] items-center gap-3 border-b border-border-subtle bg-surface-muted px-4 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.08em] text-outline md:grid"
+          >
+            <span>Course</span>
+            <span>Level</span>
+            <span>Duration</span>
+            <span>Seats</span>
+            <span className="text-right">Fee</span>
+          </div>
+
+          <ul className="divide-y divide-border-subtle">
+            {filteredCourses.map((course) => (
+              <li
+                key={course.id}
+                className="grid grid-cols-2 gap-x-4 gap-y-2 px-4 py-4 md:grid-cols-[minmax(0,2.2fr)_5rem_7rem_6rem_minmax(0,1fr)] md:items-center md:gap-3"
+              >
+                <div className="col-span-2 min-w-0 md:col-span-1">
+                  <p className="break-words text-sm font-semibold text-on-surface [overflow-wrap:anywhere]">
+                    {course.name}
+                  </p>
+                  {course.eligibility ? (
+                    <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-on-surface-variant">
+                      {course.eligibility}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="flex items-center gap-2 md:block">
+                  <span className="text-xs text-outline md:hidden">Level</span>
+                  <Badge variant={course.level === 'UG' ? 'primary' : 'secondary'}>
+                    {course.level || 'Not listed'}
+                  </Badge>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 md:block">
+                  <span className="text-xs text-outline md:hidden">Duration</span>
+                  <span className="font-mono text-xs tabular-nums text-on-surface-variant">
+                    {course.duration || 'Not listed'}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 md:block">
+                  <span className="text-xs text-outline md:hidden">Seats</span>
+                  <span className="font-mono text-xs tabular-nums text-on-surface-variant">
+                    {course.intake ? `${course.intake} seats` : 'Not listed'}
+                  </span>
+                </div>
+
+                <div className="col-span-2 flex items-center justify-between gap-2 border-t border-border-subtle pt-2 md:col-span-1 md:block md:border-0 md:pt-0 md:text-right">
+                  <span className="text-xs text-outline md:hidden">Fee</span>
+                  <span className="font-mono text-sm font-semibold tabular-nums text-primary-text">
+                    {formatINR(course.fees)}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
-    </Card>
+    </section>
   );
 };

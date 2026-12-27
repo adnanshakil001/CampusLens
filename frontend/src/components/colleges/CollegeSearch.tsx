@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Search, TrendingUp, X, ArrowUpRight } from 'lucide-react';
+import { Loader2, Search, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 interface CollegeSearchProps {
@@ -14,140 +14,141 @@ interface CollegeSearchProps {
 export const CollegeSearch: React.FC<CollegeSearchProps> = ({
   value,
   onChange,
-  placeholder = 'Search by college name, city, state, or course...',
+  placeholder = 'Search by college name, city, state, or course…',
   className,
 }) => {
   const [localValue, setLocalValue] = React.useState(value);
   const [prevValue, setPrevValue] = React.useState(value);
-  const [isFocused, setIsFocused] = React.useState(false);
-  const searchContainerRef = React.useRef<HTMLDivElement>(null);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const onChangeRef = React.useRef(onChange);
+
+  React.useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   if (value !== prevValue) {
     setPrevValue(value);
     setLocalValue(value);
   }
 
-  const autocompleteSuggestions = [
-    { title: 'IIT Bombay', category: 'Top Engineering', query: 'IIT Bombay' },
-    { title: 'BITS Pilani', category: 'Deemed University', query: 'BITS Pilani' },
-    { title: 'NIT Trichy', category: 'Government NIT', query: 'NIT Trichy' },
-    { title: 'Computer Science & Engineering', category: 'Popular Course', query: 'Computer Science' },
-    { title: 'JEE Main Cutoff Ranks', category: 'Predictor Search', query: 'JEE Main' },
-  ];
+  const isPending = localValue !== value;
 
   // Debounced search trigger (only fire when localValue differs from URL value)
   React.useEffect(() => {
     if (localValue === value) return;
     const timer = setTimeout(() => {
-      onChange(localValue);
+      onChangeRef.current(localValue);
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [localValue, value, onChange]);
+  }, [localValue, value]);
 
-  // Close dropdown on outside click or Escape key
+  // "/" focuses the search field when the visitor is not already typing.
   React.useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (searchContainerRef.current && !searchContainerRef.current.contains(e.target as Node)) {
-        setIsFocused(false);
-      }
+    const isEditableTarget = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLElement)) return false;
+      const tag = target.tagName;
+      return (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        target.isContentEditable ||
+        target.getAttribute('role') === 'combobox'
+      );
     };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsFocused(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, []);
 
-  const handleSelectSuggestion = (query: string) => {
-    setLocalValue(query);
-    onChange(query);
-    setIsFocused(false);
-  };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.key === '/' &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !isEditableTarget(event.target)
+      ) {
+        event.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const handleClear = () => {
     setLocalValue('');
     onChange('');
+    inputRef.current?.focus();
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      inputRef.current?.blur();
+    }
   };
 
   return (
-    <div ref={searchContainerRef} className="relative w-full z-30">
-      
-      {/* Search Input Box */}
-      <div 
-        className={cn(
-          'relative w-full rounded-2xl border border-border-subtle bg-surface shadow-2xs transition-[border-color,box-shadow] duration-150 focus-within:ring-2 focus-within:ring-primary/15 focus-within:border-primary',
-          isFocused && 'border-primary',
-          className
-        )}
-      >
-        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-outline">
-          <Search size={18} className={cn('transition-colors', isFocused && 'text-primary')} />
-        </div>
-        
+    <div className={cn('relative z-30 w-full', className)}>
+      <div className="relative">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-outline"
+        >
+          <Search size={18} />
+        </span>
+
+        <label htmlFor="college-search-input" className="sr-only">
+          Search colleges
+        </label>
         <input
-          type="text"
+          ref={inputRef}
+          id="college-search-input"
+          type="search"
           value={localValue}
-          onFocus={() => setIsFocused(true)}
-          onChange={(e) => setLocalValue(e.target.value)}
+          onChange={(event) => setLocalValue(event.target.value)}
+          onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          aria-label="Search colleges"
-          className="w-full pl-11 pr-10 py-3 bg-transparent text-sm sm:text-base font-medium text-on-surface placeholder:text-outline outline-none border-none"
+          autoComplete="off"
+          aria-busy={isPending || undefined}
+          aria-describedby="college-search-hint"
+          className="h-13 w-full rounded-2xl border border-border-subtle bg-surface pl-11 pr-24 text-base font-medium text-on-surface shadow-[var(--shadow-card)] transition-[border-color,box-shadow] duration-150 ease-[var(--ease-out)] placeholder:font-normal placeholder:text-outline hover:border-outline focus:border-primary sm:text-base [&::-webkit-search-cancel-button]:hidden"
         />
 
-        {localValue && (
-          <button
-            type="button"
-            aria-label="Clear search"
-            onClick={handleClear}
-            className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-outline hover:text-on-surface transition-colors active:scale-95 cursor-pointer"
-          >
-            <X size={16} />
-          </button>
-        )}
+        <div className="absolute inset-y-0 right-2.5 flex items-center gap-1.5">
+          {isPending && (
+            <span className="inline-flex items-center text-outline" aria-hidden="true">
+              <Loader2 size={16} className="animate-spin" />
+            </span>
+          )}
+          <span id="college-search-hint" className="sr-only">
+            Results update automatically as you type.
+          </span>
+
+          {localValue ? (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={handleClear}
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-on-surface-variant transition-[color,background-color,transform] duration-150 ease-[var(--ease-out)] hover:bg-surface-muted hover:text-on-surface active:scale-95"
+            >
+              <X aria-hidden="true" size={17} />
+            </button>
+          ) : (
+            <kbd
+              aria-hidden="true"
+              className="hidden h-7 min-w-7 items-center justify-center rounded-lg border border-border-subtle bg-surface-muted px-2 font-mono text-xs font-medium text-outline sm:inline-flex"
+            >
+              /
+            </kbd>
+          )}
+        </div>
       </div>
 
-      {/* Quick Suggestions Dropdown (only shown when focused and input is empty so live results below stay unobstructed) */}
-      {isFocused && !localValue.trim() && (
-        <div 
-          className="absolute top-full left-0 right-0 mt-2 bg-surface border border-border-subtle rounded-2xl shadow-lg p-2 z-50 animate-scale-in origin-top"
-        >
-          <div className="px-3 py-2 border-b border-border-subtle flex items-center justify-between text-[11px] font-semibold text-outline uppercase tracking-wider">
-            <span>Quick Suggestions</span>
-            <span>Press Esc to close</span>
-          </div>
-
-          <div className="py-1">
-            {autocompleteSuggestions.map((item, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => handleSelectSuggestion(item.query)}
-                className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-surface-muted transition-colors flex items-center justify-between group cursor-pointer"
-              >
-                <div className="flex items-center gap-2.5">
-                  <TrendingUp size={14} className="text-outline group-hover:text-secondary transition-colors" />
-                  <span className="text-sm font-medium text-on-surface">{item.title}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-medium text-outline bg-surface-muted px-2 py-0.5 rounded-md">
-                    {item.category}
-                  </span>
-                  <ArrowUpRight size={14} className="text-outline group-hover:text-secondary transition-colors" />
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
+      {isPending && (
+        <span role="status" aria-live="polite" className="sr-only">
+          Updating results…
+        </span>
       )}
-
     </div>
   );
 };
-

@@ -24,3 +24,6 @@ frontend/.env
 .DS_Store
 .idea/
 .vscode/
+
+# Local design/QA evidence (Phase 1 baseline, audits, screenshots)
+frontend/artifacts/

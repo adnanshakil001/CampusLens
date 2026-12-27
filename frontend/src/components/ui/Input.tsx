@@ -7,28 +7,49 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, error, label, type = 'text', ...props }, ref) => {
+  (
+    {
+      className,
+      error,
+      label,
+      id,
+      type = 'text',
+      'aria-describedby': ariaDescribedBy,
+      'aria-invalid': ariaInvalid,
+      ...props
+    },
+    ref
+  ) => {
+    const generatedId = React.useId();
+    const inputId = id ?? generatedId;
+    const errorId = `${inputId}-error`;
+    const describedBy = [ariaDescribedBy, error ? errorId : null].filter(Boolean).join(' ') || undefined;
+
     return (
       <div className="w-full flex flex-col gap-1.5">
         {label && (
-          <label className="text-sm font-semibold text-on-surface-variant">
+          <label htmlFor={inputId} className="text-sm font-semibold text-on-surface-variant">
             {label}
           </label>
         )}
         <input
           ref={ref}
+          id={inputId}
           type={type}
+          aria-invalid={error ? true : ariaInvalid}
+          aria-describedby={describedBy}
           className={cn(
-            'w-full h-10 bg-surface border border-border-subtle rounded-xl px-3.5 text-sm text-on-surface transition-[border-color,box-shadow] duration-150 outline-none placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-50 disabled:bg-surface-muted',
-            {
-              'border-error focus:border-error focus:ring-error/15': error,
-            },
+            'h-11 w-full rounded-xl border border-border-subtle bg-surface px-3.5 text-base sm:text-sm text-on-surface',
+            'transition-[border-color,background-color,color] duration-150 ease-[var(--ease-out)]',
+            'placeholder:text-outline hover:border-outline',
+            'focus:border-primary disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-60',
+            error && 'border-error hover:border-error focus:border-error',
             className
           )}
           {...props}
         />
         {error && (
-          <span className="text-xs text-error font-medium mt-0.5">
+          <span id={errorId} className="mt-0.5 text-xs font-medium text-error">
             {error}
           </span>
         )}
