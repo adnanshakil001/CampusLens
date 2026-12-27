@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 export interface SelectOption {
@@ -13,22 +14,43 @@ export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElemen
 }
 
 export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className, options, label, error, ...props }, ref) => {
+  (
+    {
+      className,
+      options,
+      label,
+      error,
+      id,
+      'aria-describedby': ariaDescribedBy,
+      'aria-invalid': ariaInvalid,
+      ...props
+    },
+    ref
+  ) => {
+    const generatedId = React.useId();
+    const selectId = id ?? generatedId;
+    const errorId = `${selectId}-error`;
+    const describedBy = [ariaDescribedBy, error ? errorId : null].filter(Boolean).join(' ') || undefined;
+
     return (
       <div className="w-full flex flex-col gap-1.5">
         {label && (
-          <label className="text-sm font-semibold text-on-surface-variant">
+          <label htmlFor={selectId} className="text-sm font-semibold text-on-surface-variant">
             {label}
           </label>
         )}
         <div className="relative">
           <select
             ref={ref}
+            id={selectId}
+            aria-invalid={error ? true : ariaInvalid}
+            aria-describedby={describedBy}
             className={cn(
-              'w-full h-10 bg-surface border border-border-subtle rounded-xl px-3.5 pr-9 text-sm text-on-surface transition-[border-color,box-shadow] duration-150 outline-none appearance-none cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-50 disabled:bg-surface-muted',
-              {
-                'border-error focus:border-error focus:ring-error/15': error,
-              },
+              'h-11 w-full cursor-pointer appearance-none rounded-xl border border-border-subtle bg-surface px-3.5 pr-10 text-base sm:text-sm text-on-surface',
+              'transition-[border-color,background-color,color] duration-150 ease-[var(--ease-out)]',
+              'hover:border-outline focus:border-primary',
+              'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-60',
+              error && 'border-error hover:border-error focus:border-error',
               className
             )}
             {...props}
@@ -40,13 +62,11 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             ))}
           </select>
           <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-on-surface-variant">
-            <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-              <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-            </svg>
+            <ChevronDown aria-hidden="true" size={16} />
           </div>
         </div>
         {error && (
-          <span className="text-xs text-error font-medium mt-0.5">
+          <span id={errorId} className="mt-0.5 text-xs font-medium text-error">
             {error}
           </span>
         )}

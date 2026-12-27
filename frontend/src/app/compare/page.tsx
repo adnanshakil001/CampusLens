@@ -1,445 +1,369 @@
 'use client';
 
 import * as React from 'react';
-import Image from 'next/image';
-import { useSearchParams, useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
-import { useCompareColleges, ComparisonCollege } from '@/hooks/useCompare';
+import { ArrowLeft, ArrowRight, GitCompare, Plus, RefreshCw, Trash2, Trophy } from 'lucide-react';
+import { useColleges, type College } from '@/hooks/useColleges';
+import { useCompareColleges } from '@/hooks/useCompare';
 import { CompareTable } from '@/components/compare/CompareTable';
 import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { Modal } from '@/components/ui/Modal';
-import { GitCompare, Plus, ArrowLeft, Trash2, Landmark, Search, Check, Trophy } from 'lucide-react';
-import Link from 'next/link';
+import { buttonStyles } from '@/lib/button-styles';
+import { pushUrl } from '@/lib/url-history';
 
-// Available colleges library for manual adding / picker
-const ALL_SELECTABLE_COLLEGES: ComparisonCollege[] = [
-  {
-    id: 1,
-    name: 'Indian Institute of Technology (IIT Bombay)',
-    slug: 'iit-bombay',
-    location: 'Mumbai, Maharashtra',
-    state: 'Maharashtra',
-    city: 'Mumbai',
-    type: 'Government',
-    established: 1958,
-    rating: 4.9,
-    fees: 220000,
-    ranking: 3,
-    cover_url: 'https://images.unsplash.com/photo-1562774053-701939374585?w=800&q=80',
-    logo_url: 'https://upload.wikimedia.org/wikipedia/en/thumb/1/1d/IIT_Bombay_Logo.svg/500px-IIT_Bombay_Logo.svg.png',
-    coursesCount: 14,
-    latestPlacement: {
-      id: 1,
-      college_id: 1,
-      year: 2024,
-      highest_package: 160,
-      average_package: 23.5,
-      placement_percentage: 94.5,
-    },
-  },
-  {
-    id: 2,
-    name: 'BITS Pilani (Main Campus)',
-    slug: 'bits-pilani',
-    location: 'Pilani, Rajasthan',
-    state: 'Rajasthan',
-    city: 'Pilani',
-    type: 'Private',
-    established: 1964,
-    rating: 4.8,
-    fees: 540000,
-    ranking: 25,
-    cover_url: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=800&q=80',
-    logo_url: 'https://upload.wikimedia.org/wikipedia/en/d/d3/BITS_Pilani-Logo.svg',
-    coursesCount: 12,
-    latestPlacement: {
-      id: 2,
-      college_id: 2,
-      year: 2024,
-      highest_package: 130,
-      average_package: 20.8,
-      placement_percentage: 92.0,
-    },
-  },
-  {
-    id: 3,
-    name: 'National Institute of Technology (NIT Trichy)',
-    slug: 'nit-trichy',
-    location: 'Tiruchirappalli, Tamil Nadu',
-    state: 'Tamil Nadu',
-    city: 'Tiruchirappalli',
-    type: 'Government',
-    established: 1964,
-    rating: 4.7,
-    fees: 150000,
-    ranking: 9,
-    cover_url: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&q=80',
-    logo_url: '',
-    coursesCount: 10,
-    latestPlacement: {
-      id: 3,
-      college_id: 3,
-      year: 2024,
-      highest_package: 52,
-      average_package: 15.2,
-      placement_percentage: 90.0,
-    },
-  },
-  {
-    id: 4,
-    name: 'International Institute of Information Technology (IIIT Hyderabad)',
-    slug: 'iiit-hyderabad',
-    location: 'Hyderabad, Telangana',
-    state: 'Telangana',
-    city: 'Hyderabad',
-    type: 'Private',
-    established: 1998,
-    rating: 4.8,
-    fees: 360000,
-    ranking: 55,
-    cover_url: 'https://images.unsplash.com/photo-1562774053-701939374585?w=800&q=80',
-    logo_url: '',
-    coursesCount: 8,
-    latestPlacement: {
-      id: 4,
-      college_id: 4,
-      year: 2024,
-      highest_package: 102,
-      average_package: 30.0,
-      placement_percentage: 98.0,
-    },
-  },
-  {
-    id: 5,
-    name: 'Delhi Technological University (DTU)',
-    slug: 'dtu-delhi',
-    location: 'New Delhi, Delhi',
-    state: 'Delhi',
-    city: 'New Delhi',
-    type: 'Government',
-    established: 1941,
-    rating: 4.6,
-    fees: 219000,
-    ranking: 29,
-    cover_url: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=800&q=80',
-    logo_url: '',
-    coursesCount: 15,
-    latestPlacement: {
-      id: 5,
-      college_id: 5,
-      year: 2024,
-      highest_package: 82,
-      average_package: 17.5,
-      placement_percentage: 88.0,
-    },
-  },
-  {
-    id: 6,
-    name: 'College of Engineering Pune (COEP)',
-    slug: 'coep-pune',
-    location: 'Pune, Maharashtra',
-    state: 'Maharashtra',
-    city: 'Pune',
-    type: 'Government',
-    established: 1854,
-    rating: 4.5,
-    fees: 135000,
-    ranking: 73,
-    cover_url: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&q=80',
-    logo_url: '',
-    coursesCount: 11,
-    latestPlacement: {
-      id: 6,
-      college_id: 6,
-      year: 2024,
-      highest_package: 50,
-      average_package: 11.5,
-      placement_percentage: 86.0,
-    },
-  },
-];
+const ComparePicker = dynamic(
+  () => import('@/components/compare/ComparePicker').then((mod) => mod.ComparePicker),
+  { ssr: false }
+);
+
+const MAX_COMPARE = 3;
+
+function parseIds(value: string | null): number[] {
+  if (!value) return [];
+  const ids: number[] = [];
+  value.split(',').forEach((raw) => {
+    if (ids.length >= MAX_COMPARE) return;
+    const id = Number(raw.trim());
+    if (!Number.isSafeInteger(id) || id <= 0 || ids.includes(id)) return;
+    ids.push(id);
+  });
+  return ids;
+}
+
+function CompareSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      aria-live="polite"
+      className="flex flex-col gap-4 rounded-2xl border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)]"
+    >
+      <span className="sr-only">Loading the comparison matrix…</span>
+      <div className="grid grid-cols-3 gap-4">
+        <Skeleton className="h-24 rounded-xl" />
+        <Skeleton className="h-24 rounded-xl" />
+        <Skeleton className="h-24 rounded-xl" />
+      </div>
+      {Array.from({ length: 4 }).map((_, index) => (
+        <Skeleton key={index} className="h-12 w-full rounded-lg" />
+      ))}
+    </div>
+  );
+}
+
+const SlotCard: React.FC<{ index: string; onAdd: () => void }> = ({ index, onAdd }) => (
+  <button
+    type="button"
+    onClick={onAdd}
+    className="group flex min-h-[180px] w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-outline/40 bg-surface p-6 text-center transition-[border-color,background-color] duration-150 ease-[var(--ease-out)] hover:border-primary hover:bg-surface-muted/50"
+  >
+    <span className="font-mono text-xs uppercase tracking-[0.08em] text-outline">
+      Slot {index}
+    </span>
+    <span className="flex h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface text-primary-text transition-transform duration-150 ease-[var(--ease-out)] group-hover:scale-105">
+      <Plus aria-hidden="true" size={18} />
+    </span>
+    <span className="text-sm font-semibold text-on-surface">Choose a college</span>
+    <span className="text-xs text-on-surface-variant">From the live directory</span>
+  </button>
+);
 
 function CompareContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
-  const [isAddModalOpen, setIsAddModalOpen] = React.useState(false);
-  const [searchQuery, setSearchQuery] = React.useState('');
+  const collegeIds = React.useMemo(() => parseIds(searchParams.get('ids')), [searchParams]);
 
-  // Read college IDs from search params (EMPTY by default!)
-  const collegeIds = React.useMemo(() => {
-    const idsStr = searchParams.get('ids');
-    if (!idsStr || idsStr.trim() === '') return []; // Start empty by default!
-    return idsStr
-      .split(',')
-      .map((id) => Number(id.trim()))
-      .filter((id) => !isNaN(id));
-  }, [searchParams]);
+  const {
+    data: directory = [],
+    isLoading: isDirectoryLoading,
+    isError: isDirectoryError,
+    isFetching: isDirectoryFetching,
+    refetch: refetchDirectory,
+  } = useColleges({ limit: 24 });
 
-  // Fetch comparison data using React Query (0 network latency when empty)
-  const { data: apiColleges, isLoading } = useCompareColleges(collegeIds);
+  const {
+    data: compared = [],
+    isLoading: isCompareLoading,
+    isError: isCompareError,
+    isFetching: isCompareFetching,
+    refetch: refetchCompare,
+  } = useCompareColleges(collegeIds);
 
-  // Compute final colleges list for comparison
-  const displayColleges = React.useMemo(() => {
-    if (collegeIds.length === 0) return [];
-    if (apiColleges && apiColleges.length > 0) return apiColleges;
-    // Filter fallback list to requested IDs
-    return ALL_SELECTABLE_COLLEGES.filter((c) => collegeIds.includes(c.id));
-  }, [apiColleges, collegeIds]);
+  // Keep the URL's selection order; the API returns database order.
+  const displayColleges = React.useMemo(
+    () =>
+      collegeIds
+        .map((id) => compared.find((college) => college.id === id))
+        .filter((college): college is NonNullable<typeof college> => Boolean(college)),
+    [collegeIds, compared]
+  );
 
-  const handleAddCollege = (id: number) => {
-    if (collegeIds.includes(id)) return;
-    if (collegeIds.length >= 3) return;
-    const updatedIds = [...collegeIds, id];
-    router.push(`/compare?ids=${updatedIds.join(',')}`);
-    setIsAddModalOpen(false);
+  const [isPickerOpen, setIsPickerOpen] = React.useState(false);
+
+  const quickStarts = React.useMemo(() => {
+    const rows = directory.slice(0, 7);
+    if (rows.length < 2) return [];
+    const groups: College[][] = [rows.slice(0, 3)];
+    if (rows.length >= 5) groups.push(rows.slice(3, 5));
+    if (rows.length >= 7) groups.push(rows.slice(5, 7));
+    return groups.filter((group) => group.length >= 2);
+  }, [directory]);
+
+  const handleAddCollege = (college: College) => {
+    if (collegeIds.includes(college.id)) return;
+    if (collegeIds.length >= MAX_COMPARE) {
+      toast.error('You can compare up to 3 colleges side by side.');
+      return;
+    }
+    pushUrl(`/compare?ids=${[...collegeIds, college.id].join(',')}`);
+    toast.success(`Added ${college.name}`);
   };
 
   const handleRemoveCollege = (id: number) => {
     const updatedIds = collegeIds.filter((item) => item !== id);
-    if (updatedIds.length === 0) {
-      router.push('/compare');
-    } else {
-      router.push(`/compare?ids=${updatedIds.join(',')}`);
-    }
+    pushUrl(updatedIds.length > 0 ? `/compare?ids=${updatedIds.join(',')}` : '/compare');
   };
 
   const handleClearAll = () => {
-    router.push('/compare');
+    pushUrl('/compare');
+    toast('Cleared comparison matrix');
   };
 
-  const filteredPickerColleges = React.useMemo(() => {
-    return ALL_SELECTABLE_COLLEGES.filter((col) =>
-      col.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      col.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      col.type.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [searchQuery]);
-
   return (
-    <div className="flex-grow bg-background text-on-surface py-10 min-h-screen font-sans">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8">
-        
-        {/* Breadcrumb & Actions */}
-        <div className="flex items-center justify-between gap-4">
+    <div className="flex-grow bg-background text-on-surface">
+      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/colleges"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors active:scale-[0.97]"
+            className="inline-flex items-center gap-2 rounded-lg text-xs font-semibold text-on-surface-variant transition-colors duration-150 ease-[var(--ease-out)] hover:text-primary-text"
           >
-            <ArrowLeft size={14} />
-            <span>Back to Directory</span>
+            <ArrowLeft aria-hidden="true" size={14} />
+            <span>Back to directory</span>
           </Link>
 
-          {displayColleges.length > 0 && (
-            <div className="flex items-center gap-2">
-              {displayColleges.length < 3 && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsAddModalOpen(true)}
-                  className="flex items-center gap-1.5"
-                >
-                  <Plus size={14} />
-                  <span>Add University</span>
+          {collegeIds.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {collegeIds.length < MAX_COMPARE ? (
+                <Button variant="outline" size="sm" onClick={() => setIsPickerOpen(true)}>
+                  <Plus aria-hidden="true" size={14} />
+                  <span>Add college</span>
                 </Button>
-              )}
-
+              ) : null}
               <Button
                 variant="outline"
                 size="sm"
-                className="text-error border-border-subtle hover:bg-error/5 hover:border-error/30 flex items-center gap-1.5"
-                onClick={() => {
-                  handleClearAll();
-                  toast('Cleared comparison matrix');
-                }}
+                className="border-border-subtle text-error hover:border-error/30 hover:bg-error/5"
+                onClick={handleClearAll}
               >
-                <Trash2 size={14} />
-                <span>Clear Matrix</span>
+                <Trash2 aria-hidden="true" size={14} />
+                <span>Clear matrix</span>
               </Button>
             </div>
-          )}
+          ) : null}
         </div>
 
-        {/* Title Heading */}
-        <div className="flex flex-col gap-2 pb-6 border-b border-border-subtle">
-          <p className="text-xs font-semibold uppercase tracking-wider text-secondary">
-            Side-by-Side Matrix
+        <header className="flex flex-col gap-2 border-b border-border-subtle pb-6">
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-secondary-text">
+            Side-by-side matrix
           </p>
-          <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-on-surface">
-            College Comparison Engine
+          <h1 className="font-display text-[clamp(2rem,4.2vw,3.25rem)] font-semibold leading-[1.08] tracking-tight text-on-surface text-balance">
+            Two colleges, one ledger.
           </h1>
-          <p className="text-sm sm:text-base text-on-surface-variant max-w-2xl leading-relaxed">
-            Select up to 3 colleges to compare tuition fees, NIRF ranks, average CTC placement offers, and degree programs.
+          <p className="max-w-2xl text-sm leading-relaxed text-on-surface-variant text-pretty sm:text-base">
+            Line up to three colleges against the same recorded metrics: NIRF rank, annual
+            tuition, average CTC, placement rate and program count. No account is needed.
           </p>
-        </div>
+        </header>
 
-        {/* Dynamic comparison states */}
-        {isLoading ? (
-          <div className="bg-surface rounded-2xl border border-border-subtle p-8 flex flex-col gap-4">
-            <Skeleton className="h-24 w-full rounded-xl" />
-            <Skeleton className="h-12 w-full rounded-lg" />
-            <Skeleton className="h-12 w-full rounded-lg" />
-          </div>
-        ) : displayColleges.length > 0 ? (
-          <div className="flex flex-col gap-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-xs font-semibold text-outline uppercase tracking-wider tabular-nums">
-                Comparing {displayColleges.length} of 3 Universities
-              </p>
-              
-              <div className="flex items-center gap-3 flex-wrap">
-                {displayColleges.length < 3 && (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setIsAddModalOpen(true)}
-                    className="flex items-center gap-1.5"
-                  >
-                    <Plus size={13} />
-                    <span>Add {3 - displayColleges.length} More</span>
-                  </Button>
-                )}
+        {collegeIds.length === 0 ? (
+          <section aria-labelledby="compare-empty-heading" className="flex flex-col gap-8">
+            <h2 id="compare-empty-heading" className="sr-only">
+              Start a comparison
+            </h2>
 
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-status-success/10 text-status-success border border-status-success/20 text-xs font-semibold">
-                  <Trophy size={13} />
-                  <span>Green cells mark top performance</span>
-                </div>
-              </div>
-            </div>
-            
-            <CompareTable colleges={displayColleges} onRemove={handleRemoveCollege} />
-          </div>
-        ) : (
-          <div className="bg-surface border border-border-subtle p-10 sm:p-14 text-center rounded-2xl flex flex-col items-center gap-6 max-w-2xl mx-auto w-full">
-            <div className="h-16 w-16 rounded-2xl bg-surface-muted border border-border-subtle flex items-center justify-center text-primary">
-              <GitCompare size={30} />
-            </div>
-
-            <div className="flex flex-col gap-2 max-w-md">
-              <h3 className="font-display text-2xl font-semibold text-on-surface">No Colleges Selected</h3>
-              <p className="text-sm text-on-surface-variant leading-relaxed">
-                Add up to 3 colleges side by side to evaluate tuition fees, NIRF ranks, and CTC placement packages.
-              </p>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-              <Button
-                variant="primary"
-                onClick={() => setIsAddModalOpen(true)}
-                className="w-full sm:w-auto flex items-center justify-center gap-2"
+            <div className="grid gap-4 md:grid-cols-[1fr_auto_1fr] md:items-center">
+              <SlotCard index="01" onAdd={() => setIsPickerOpen(true)} />
+              <span
+                aria-hidden="true"
+                className="hidden justify-self-center text-outline md:block"
               >
-                <Plus size={16} />
-                <span>Add College to Compare</span>
-              </Button>
+                <GitCompare size={20} />
+              </span>
+              <SlotCard index="02" onAdd={() => setIsPickerOpen(true)} />
+            </div>
 
-              <Link href="/colleges" className="w-full sm:w-auto">
-                <Button variant="outline" className="w-full sm:w-auto">
-                  Browse Directory
-                </Button>
+            <div className="flex flex-col items-center gap-3">
+              <Button variant="primary" onClick={() => setIsPickerOpen(true)}>
+                <Plus aria-hidden="true" size={16} />
+                <span>Add college to compare</span>
+              </Button>
+              <Link
+                href="/colleges"
+                className={buttonStyles({ variant: 'ghost', size: 'sm' })}
+              >
+                <span>Browse the directory</span>
+                <ArrowRight aria-hidden="true" size={14} />
               </Link>
             </div>
 
-            <div className="pt-6 border-t border-border-subtle w-full flex flex-col items-center gap-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-outline">
-                Popular Comparisons
-              </span>
-              <div className="flex flex-wrap justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => router.push('/compare?ids=1,2,3')}
-                  className="px-3 py-1.5 rounded-lg bg-surface-muted hover:bg-border-subtle/70 text-xs font-semibold text-on-surface transition-colors border border-border-subtle active:scale-[0.97] cursor-pointer"
-                >
-                  IIT Bombay vs BITS Pilani vs NIT Trichy
-                </button>
-                <button
-                  type="button"
-                  onClick={() => router.push('/compare?ids=1,4')}
-                  className="px-3 py-1.5 rounded-lg bg-surface-muted hover:bg-border-subtle/70 text-xs font-semibold text-on-surface transition-colors border border-border-subtle active:scale-[0.97] cursor-pointer"
-                >
-                  IIT Bombay vs IIIT Hyderabad
-                </button>
-                <button
-                  type="button"
-                  onClick={() => router.push('/compare?ids=5,6')}
-                  className="px-3 py-1.5 rounded-lg bg-surface-muted hover:bg-border-subtle/70 text-xs font-semibold text-on-surface transition-colors border border-border-subtle active:scale-[0.97] cursor-pointer"
-                >
-                  DTU Delhi vs COEP Pune
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+            <div className="flex flex-col gap-3 border-t border-border-subtle pt-6">
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-outline">
+                Quick starts from the directory
+              </p>
 
-        {/* MODAL PICKER TO ADD COLLEGES */}
-        <Modal
-          isOpen={isAddModalOpen}
-          onClose={() => setIsAddModalOpen(false)}
-          title="Select a University to Compare"
-        >
-          <div className="flex flex-col gap-4 py-1">
-            <div className="relative">
-              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-outline pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search college name, state, or type..."
-                aria-label="Search colleges to compare"
-                className="w-full h-10 pl-10 pr-4 bg-background border border-border-subtle rounded-xl text-sm text-on-surface placeholder:text-outline outline-none focus:ring-2 focus:ring-primary/15 focus:border-primary"
-              />
-            </div>
-
-            <div className="flex flex-col gap-2 max-h-[340px] overflow-y-auto pr-1 custom-scrollbar">
-              {filteredPickerColleges.map((col) => {
-                const isSelected = collegeIds.includes(col.id);
-                return (
+              {isDirectoryLoading ? (
+                <div className="flex flex-wrap gap-2" aria-busy="true">
+                  <Skeleton className="h-8 w-56 rounded-lg" />
+                  <Skeleton className="h-8 w-44 rounded-lg" />
+                  <Skeleton className="h-8 w-40 rounded-lg" />
+                </div>
+              ) : isDirectoryError ? (
+                <p className="flex flex-wrap items-center gap-2 text-sm text-on-surface-variant">
+                  <span>Quick starts could not be loaded.</span>
                   <button
-                    key={col.id}
                     type="button"
-                    disabled={isSelected}
                     onClick={() => {
-                      handleAddCollege(col.id);
-                      toast.success(`Added ${col.name}`);
+                      void refetchDirectory();
                     }}
-                    className={`w-full text-left p-3 rounded-xl border transition-colors flex items-center justify-between gap-3 ${
-                      isSelected
-                        ? 'bg-surface-muted border-border-subtle opacity-60 cursor-not-allowed'
-                        : 'bg-surface border-border-subtle hover:border-primary/40 hover:bg-surface-muted/60 cursor-pointer'
-                    }`}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md font-semibold text-primary-text underline-offset-4 hover:underline"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="h-10 w-10 bg-surface rounded-lg p-1 border border-border-subtle flex items-center justify-center shrink-0">
-                        {col.logo_url ? (
-                          <Image src={col.logo_url} alt="" width={36} height={36} className="h-full w-full object-contain rounded" />
-                        ) : (
-                          <Landmark size={18} className="text-outline" />
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <h5 className="text-sm font-semibold text-on-surface leading-snug truncate">{col.name}</h5>
-                        <p className="text-xs text-outline truncate font-mono tabular-nums">{col.location} • NIRF #{col.ranking || 'N/A'}</p>
-                      </div>
-                    </div>
-
-                    <div className="shrink-0">
-                      {isSelected ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-status-success bg-status-success/10 px-2 py-1 rounded-md">
-                          <Check size={13} /> Added
-                        </span>
-                      ) : (
-                        <span className="text-xs font-semibold text-primary bg-primary/10 px-3 py-1 rounded-lg">
-                          + Add
-                        </span>
-                      )}
-                    </div>
+                    <RefreshCw aria-hidden="true" size={12} />
+                    <span>{isDirectoryFetching ? 'Retrying…' : 'Retry'}</span>
                   </button>
-                );
-              })}
+                </p>
+              ) : quickStarts.length === 0 ? (
+                <p className="text-sm text-on-surface-variant">
+                  Quick starts appear when the directory feed returns at least two colleges. You
+                  can still pick any college above.
+                </p>
+              ) : (
+                <ul className="flex flex-wrap gap-2">
+                  {quickStarts.map((group) => (
+                    <li key={group.map((college) => college.id).join('-')}>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          pushUrl(`/compare?ids=${group.map((college) => college.id).join(',')}`)
+                        }
+                        className="inline-flex max-w-full cursor-pointer items-center gap-2 rounded-lg border border-border-subtle bg-surface-muted px-3 py-1.5 text-xs font-semibold text-on-surface transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out)] hover:border-outline hover:bg-surface active:scale-[0.98]"
+                      >
+                        <span className="truncate">
+                          {group.map((college) => college.name).join(' vs ')}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-          </div>
-        </Modal>
+          </section>
+        ) : (
+          <section aria-labelledby="compare-matrix-heading" className="flex min-w-0 flex-col gap-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2
+                id="compare-matrix-heading"
+                className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-on-surface-variant"
+              >
+                Comparing{' '}
+                <span className="tabular-nums text-on-surface">{displayColleges.length}</span> of{' '}
+                {MAX_COMPARE} colleges
+              </h2>
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-status-success/25 bg-status-success/10 px-2.5 py-1 text-xs font-semibold text-status-success">
+                <Trophy aria-hidden="true" size={13} />
+                <span>Trophy marks the best recorded value</span>
+              </span>
+            </div>
 
+            {isCompareLoading ? (
+              <CompareSkeleton />
+            ) : isCompareError ? (
+              <EmptyState
+                icon={<RefreshCw aria-hidden="true" size={22} />}
+                title="The comparison could not be loaded"
+                description="The compare API did not respond for these colleges. Retry, or clear the matrix and pick again."
+                primaryAction={{
+                  label: isCompareFetching ? 'Retrying…' : 'Retry',
+                  onClick: () => {
+                    void refetchCompare();
+                  },
+                }}
+                secondaryAction={{ label: 'Clear comparison', onClick: handleClearAll }}
+              />
+            ) : displayColleges.length === 0 ? (
+              <EmptyState
+                icon={<GitCompare aria-hidden="true" size={22} />}
+                title="These colleges are no longer in the directory"
+                description="The selected ids no longer resolve to directory records. Clear the matrix and choose from the current feed."
+                primaryAction={{ label: 'Clear comparison', onClick: handleClearAll }}
+                secondaryAction={{ label: 'Browse directory', href: '/colleges' }}
+              />
+            ) : (
+              <>
+                {displayColleges.length < collegeIds.length ? (
+                  <p
+                    role="status"
+                    className="rounded-xl border border-warning/25 bg-warning/10 px-4 py-3 text-sm text-on-surface"
+                  >
+                    Some selected colleges could not be resolved and are not shown.
+                  </p>
+                ) : null}
+                <CompareTable colleges={displayColleges} onRemove={handleRemoveCollege} />
+              </>
+            )}
+          </section>
+        )}
+      </div>
+
+      {isPickerOpen ? (
+        <ComparePicker
+          isOpen
+          onClose={() => setIsPickerOpen(false)}
+          selectedIds={collegeIds}
+          selectedColleges={displayColleges}
+          onAdd={handleAddCollege}
+          onRemove={handleRemoveCollege}
+          initialDirectory={directory}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function CompareFallback() {
+  return (
+    <div className="flex-grow bg-background text-on-surface">
+      <span className="sr-only">Loading the comparison matrix…</span>
+      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href="/colleges"
+            className="inline-flex items-center gap-2 rounded-lg text-xs font-semibold text-on-surface-variant transition-colors duration-150 ease-[var(--ease-out)] hover:text-primary-text"
+          >
+            <ArrowLeft aria-hidden="true" size={14} />
+            <span>Back to directory</span>
+          </Link>
+        </div>
+
+        <header className="flex flex-col gap-2 border-b border-border-subtle pb-6">
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-secondary-text">
+            Side-by-side matrix
+          </p>
+          <h1 className="font-display text-[clamp(2rem,4.2vw,3.25rem)] font-semibold leading-[1.08] tracking-tight text-on-surface text-balance">
+            Two colleges, one ledger.
+          </h1>
+          <p className="max-w-2xl text-sm leading-relaxed text-on-surface-variant text-pretty sm:text-base">
+            Line up to three colleges against the same recorded metrics: NIRF rank, annual
+            tuition, average CTC, placement rate and program count. No account is needed.
+          </p>
+        </header>
+
+        <div className="grid gap-4 md:grid-cols-2" aria-hidden="true">
+          <Skeleton className="h-44 rounded-2xl" />
+          <Skeleton className="h-44 rounded-2xl" />
+        </div>
       </div>
     </div>
   );
@@ -447,14 +371,8 @@ function CompareContent() {
 
 export default function ComparePage() {
   return (
-    <React.Suspense fallback={
-      <div className="flex-grow bg-background py-24 min-h-screen flex items-center justify-center">
-        <div className="text-sm font-medium text-outline">Loading comparison matrix...</div>
-      </div>
-    }>
+    <React.Suspense fallback={<CompareFallback />}>
       <CompareContent />
     </React.Suspense>
   );
 }
-
-

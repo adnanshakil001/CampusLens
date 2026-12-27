@@ -1,177 +1,250 @@
 'use client';
 
 import * as React from 'react';
-import Image from 'next/image';
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
-import { useSavedColleges, useUnsaveCollegeAction } from '@/hooks/useUser';
-import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { Skeleton } from '@/components/ui/Skeleton';
-import { Heart, GraduationCap, ArrowRight, UserCheck, ShieldAlert, Landmark } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
+import { toast } from 'sonner';
+import {
+  ArrowRight,
+  Calculator,
+  GitCompare,
+  GraduationCap,
+  Heart,
+  RefreshCw,
+  UserRound,
+} from 'lucide-react';
+import { useSavedColleges, useUnsaveCollegeAction } from '@/hooks/useUser';
+import { CollegeCard } from '@/components/colleges/CollegeCard';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { buildAuthHref } from '@/lib/auth-redirect';
+import { buttonStyles } from '@/lib/button-styles';
+import { cn } from '@/lib/cn';
 
+function DeskSkeleton() {
+  return (
+    <div className="min-h-[calc(100dvh-4rem)] flex-grow bg-background py-10" aria-busy="true" aria-live="polite">
+      <span className="sr-only">Loading your student desk…</span>
+      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 sm:px-6 lg:px-8">
+        <Skeleton className="h-56 w-full rounded-2xl" />
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-6 w-48" />
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <Skeleton key={index} className="h-80 rounded-2xl" />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Student desk. Saved colleges come from the existing session-token hooks;
+ * removal is disabled for the card being unsaved and keeps the toast states.
+ */
 export default function DashboardPage() {
   const router = useRouter();
   const { data: session, status } = useSession();
+  const token = session?.user?.accessToken;
 
-  // Redirect to sign in if not authenticated
+  const {
+    data: savedColleges,
+    isLoading,
+    error,
+    isFetching,
+    refetch,
+  } = useSavedColleges(token);
+  const unsaveMutation = useUnsaveCollegeAction();
+
   React.useEffect(() => {
     if (status === 'unauthenticated') {
-      router.push('/auth/login');
+      router.replace(buildAuthHref('/auth/login', '/dashboard'));
     }
   }, [status, router]);
 
-  // Fetch saved colleges using mutation token
-  const token = session?.user?.accessToken;
-  const { data: savedColleges, isLoading } = useSavedColleges(token);
-  const unsaveMutation = useUnsaveCollegeAction();
-
-  const handleUnsaveToggle = async (id: number) => {
-    if (!token) return;
-    try {
-      await unsaveMutation.mutateAsync({
-        collegeId: id,
-        token,
-      });
-      toast('Removed from saved colleges');
-    } catch {
-      toast.error('Failed to remove college');
-    }
+  const handleUnsave = (id: number) => {
+    if (!token || unsaveMutation.isPending) return;
+    unsaveMutation.mutate(
+      { collegeId: id, token },
+      {
+        onSuccess: () => toast('Removed from saved colleges'),
+        onError: () => toast.error('Failed to remove college'),
+      }
+    );
   };
 
-  if (status === 'loading') {
+  if (status === 'loading') return <DeskSkeleton />;
+
+  if (status === 'unauthenticated' || !session) {
     return (
-      <div className="flex-grow bg-background py-12 min-h-screen">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col gap-6">
-          <Skeleton className="h-32 w-full rounded-2xl" />
-          <Skeleton className="h-64 w-full rounded-2xl" />
+      <div className="min-h-[calc(100dvh-4rem)] flex-grow bg-background">
+        <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
+          <EmptyState
+            icon={<UserRound aria-hidden="true" size={22} />}
+            title="Sign in to open your desk"
+            description="Your saved shortlist, rank predictor and comparison links live here once you sign in. You are being sent to the sign-in page."
+            primaryAction={{ label: 'Sign in', href: buildAuthHref('/auth/login', '/dashboard') }}
+            secondaryAction={{ label: 'Browse colleges', href: '/colleges' }}
+          />
         </div>
       </div>
     );
   }
 
-  if (!session) {
-    return (
-      <div className="flex-grow bg-background flex flex-col items-center justify-center p-12 min-h-screen">
-        <ShieldAlert size={40} className="text-error mb-4" />
-        <h3 className="font-display text-2xl font-semibold text-on-surface">Access Denied</h3>
-        <p className="text-sm text-on-surface-variant mt-2 text-center max-w-xs">
-          You must be logged in to view your dashboard profile.
-        </p>
-        <Link href="/auth/login" className="mt-6">
-          <Button variant="primary">Sign In</Button>
-        </Link>
-      </div>
-    );
-  }
+  const savedCount = savedColleges?.length ?? 0;
+  const pendingId = unsaveMutation.isPending
+    ? unsaveMutation.variables?.collegeId
+    : undefined;
+  const initial = session.user.name?.charAt(0)?.toUpperCase() || 'U';
 
   return (
-    <div className="flex-grow bg-background py-10 min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8">
-        
-        {/* Profile Welcome Banner Card */}
-        <Card hoverable={false} className="bg-primary text-white p-7 rounded-2xl border-primary flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <div className="h-14 w-14 bg-white/15 rounded-2xl flex items-center justify-center border border-white/20 text-white font-semibold text-xl uppercase shrink-0">
-              {session.user.name?.charAt(0) || 'U'}
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-display text-2xl font-semibold">{session.user.name}</h1>
-                <UserCheck size={16} className="text-emerald-300" />
+    <div className="min-h-[calc(100dvh-4rem)] flex-grow bg-background text-on-surface">
+      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8">
+        <section
+          aria-labelledby="desk-heading"
+          className="paper-grain relative isolate overflow-hidden rounded-2xl border border-primary bg-primary px-5 py-7 text-on-primary shadow-[var(--shadow-lift)] sm:px-8 sm:py-9"
+        >
+          <div className="relative flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex min-w-0 flex-col gap-5">
+              <div className="flex min-w-0 items-center gap-4">
+                <span
+                  aria-hidden="true"
+                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-on-primary/20 bg-on-primary/10 font-display text-2xl font-semibold uppercase text-on-primary"
+                >
+                  {initial}
+                </span>
+                <div className="min-w-0">
+                  <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-on-primary/80">
+                    Student desk
+                  </p>
+                  <h1
+                    id="desk-heading"
+                    className="mt-1 truncate font-display text-3xl font-semibold tracking-tight text-on-primary"
+                  >
+                    {session.user.name || 'Student'}
+                  </h1>
+                  <p className="mt-0.5 truncate text-sm text-on-primary/80">
+                    {session.user.email}
+                  </p>
+                </div>
               </div>
-              <p className="text-sm text-white/75 mt-0.5">{session.user.email}</p>
+
+              <div className="flex w-fit items-center gap-3 rounded-xl border border-on-primary/20 bg-on-primary/10 px-4 py-3">
+                <Heart aria-hidden="true" size={18} className="text-on-primary" />
+                <div>
+                  <p className="font-mono text-2xl font-semibold leading-none tabular-nums text-on-primary">
+                    {isLoading ? '…' : savedCount}
+                  </p>
+                  <p className="mt-1 text-xs text-on-primary/80">Saved colleges</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="w-full max-w-sm rounded-2xl border border-border-subtle bg-surface p-2.5 shadow-[var(--shadow-card)]">
+              <Link
+                href="/colleges"
+                className={buttonStyles({
+                  variant: 'primary',
+                  size: 'md',
+                  className: 'w-full justify-center',
+                })}
+              >
+                <GraduationCap aria-hidden="true" size={16} />
+                <span>Browse directory</span>
+                <ArrowRight aria-hidden="true" size={15} />
+              </Link>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <Link
+                  href="/predictor"
+                  className={buttonStyles({
+                    variant: 'outline',
+                    size: 'sm',
+                    className: 'justify-center',
+                  })}
+                >
+                  <Calculator aria-hidden="true" size={14} />
+                  <span>Predictor</span>
+                </Link>
+                <Link
+                  href="/compare"
+                  className={buttonStyles({
+                    variant: 'outline',
+                    size: 'sm',
+                    className: 'justify-center',
+                  })}
+                >
+                  <GitCompare aria-hidden="true" size={14} />
+                  <span>Compare</span>
+                </Link>
+              </div>
             </div>
           </div>
+        </section>
 
-          <div className="shrink-0 flex gap-3">
-            <Link href="/colleges">
-              <Button variant="secondary" className="flex items-center gap-1.5">
-                <span>Browse Directory</span>
-                <ArrowRight size={15} />
-              </Button>
-            </Link>
+        <section aria-labelledby="saved-heading" className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-border-subtle pb-3">
+            <h2
+              id="saved-heading"
+              className="font-display text-2xl font-semibold tracking-tight text-on-surface sm:text-3xl"
+            >
+              Saved colleges
+            </h2>
+            <span className="font-mono text-xs tabular-nums text-outline">
+              {isLoading ? 'Reading the shortlist…' : `${savedCount} on the shortlist`}
+            </span>
           </div>
-        </Card>
-
-        {/* Dashboard Panels Layout */}
-        <div className="flex flex-col gap-4">
-          <h3 className="text-base font-bold text-on-surface-variant flex items-center gap-2 uppercase tracking-wider pl-2">
-            <Heart size={18} className="text-secondary fill-secondary" />
-            My Saved Colleges ({savedColleges?.length || 0})
-          </h3>
 
           {isLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {Array.from({ length: 3 }).map((_, idx) => (
-                <Skeleton key={idx} className="h-72 w-full rounded-xl" />
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+              {Array.from({ length: 3 }).map((_, index) => (
+                <Skeleton key={index} className="h-80 rounded-2xl" />
               ))}
             </div>
-          ) : savedColleges && savedColleges.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {savedColleges.map((college) => {
-                const formatFees = (amount: number) => {
-                  if (amount >= 100000) {
-                    return `₹${(amount / 100000).toFixed(2)} Lakhs`;
-                  }
-                  return `₹${amount.toLocaleString('en-IN')}`;
-                };
+          ) : error ? (
+            <EmptyState
+              icon={<RefreshCw aria-hidden="true" size={22} />}
+              title="Your shortlist could not be loaded"
+              description="The saved-colleges feed did not respond for this session. Retry, or browse the directory while it reconnects."
+              primaryAction={{
+                label: isFetching ? 'Retrying…' : 'Retry',
+                onClick: () => {
+                  void refetch();
+                },
+              }}
+              secondaryAction={{ label: 'Browse directory', href: '/colleges' }}
+            />
+          ) : savedCount === 0 ? (
+            <EmptyState
+              icon={<Heart aria-hidden="true" size={22} />}
+              title="Nothing saved yet"
+              description="Save colleges from the directory and they will collect here as a shortlist you can return to."
+              primaryAction={{ label: 'Browse the directory', href: '/colleges' }}
+              secondaryAction={{ label: 'Check your rank', href: '/predictor' }}
+            />
+          ) : (
+            <ul className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {savedColleges?.map((college) => {
+                const isPending = pendingId === college.id;
                 return (
-                  <Card key={college.id} className="bg-surface border-border-subtle p-5 rounded-2xl flex flex-col h-full justify-between gap-5 group">
-                    <div className="flex gap-4 min-w-0">
-                      <div className="h-12 w-12 border border-border-subtle p-1 bg-surface rounded-xl shrink-0 flex items-center justify-center">
-                        {college.logo_url ? (
-                          <Image src={college.logo_url} alt="" width={40} height={40} className="h-full w-full object-contain rounded-lg" />
-                        ) : (
-                          <GraduationCap size={22} className="text-outline" />
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="font-display text-base font-semibold text-on-surface line-clamp-1 leading-snug group-hover:text-primary transition-colors">
-                          {college.name}
-                        </h4>
-                        <p className="text-xs text-on-surface-variant mt-1 truncate">{college.location}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between border-t border-border-subtle pt-4 mt-auto">
-                      <span className="text-xs font-mono font-semibold text-primary tabular-nums">{formatFees(college.fees)} / yr</span>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleUnsaveToggle(college.id)}
-                          className="text-error hover:bg-error/5"
-                        >
-                          Remove
-                        </Button>
-                        <Link href={`/colleges/${college.slug}`}>
-                          <Button variant="primary" size="sm">
-                            View
-                          </Button>
-                        </Link>
-                      </div>
-                    </div>
-                  </Card>
+                  <li
+                    key={college.id}
+                    aria-busy={isPending || undefined}
+                    className={cn('h-full min-w-0', isPending && 'pointer-events-none opacity-60')}
+                  >
+                    <CollegeCard
+                      college={college}
+                      isSaved
+                      onSaveToggle={() => handleUnsave(college.id)}
+                    />
+                  </li>
                 );
               })}
-            </div>
-          ) : (
-            <div className="bg-surface border border-border-subtle p-14 text-center rounded-2xl flex flex-col items-center gap-4 max-w-2xl mx-auto w-full">
-              <Landmark size={40} className="text-outline" />
-              <h4 className="font-display text-xl font-semibold text-on-surface">No Saved Colleges</h4>
-              <p className="text-sm text-on-surface-variant max-w-sm">
-                You haven&apos;t bookmarked any colleges yet. Explore the directory and save colleges to compare them here.
-              </p>
-              <Link href="/colleges">
-                <Button variant="outline">Explore Directory</Button>
-              </Link>
-            </div>
+            </ul>
           )}
-        </div>
-
+        </section>
       </div>
     </div>
   );

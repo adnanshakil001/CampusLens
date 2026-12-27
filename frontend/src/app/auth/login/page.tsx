@@ -1,47 +1,50 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Card } from '@/components/ui/Card';
+import { ArrowRight, Eye, EyeOff, ShieldAlert } from 'lucide-react';
+import { AuthPageFallback, AuthShell } from '@/components/auth/AuthShell';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
-import { GraduationCap, ShieldAlert, ArrowRight } from 'lucide-react';
-import Link from 'next/link';
+import { buildAuthHref, sanitizeCallbackUrl } from '@/lib/auth-redirect';
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = sanitizeCallbackUrl(searchParams.get('callbackUrl'), '/dashboard');
+  const registered = searchParams.get('registered') === 'true';
 
-  // Form states
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
+  const [showPassword, setShowPassword] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     setError(null);
-    setIsLoading(true);
 
-    if (!email || !password) {
-      setError('Please fill in all credentials fields.');
-      setIsLoading(false);
+    if (!email.trim() || !password) {
+      setError('Enter your email and password.');
       return;
     }
 
+    setIsLoading(true);
     try {
       const res = await signIn('credentials', {
-        email,
+        email: email.trim(),
         password,
         redirect: false,
       });
 
       if (res?.error) {
-        setError(res.error || 'Invalid credentials provided.');
+        setError('Email or password is incorrect. Try again.');
       } else {
         toast.success('Welcome back to CampusLens');
-        router.push('/dashboard');
+        router.push(callbackUrl);
         router.refresh();
       }
     } catch (err) {
@@ -52,62 +55,89 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex-grow bg-background flex items-center justify-center py-16 px-4 min-h-screen">
-      <Card hoverable={false} className="bg-surface border-border-subtle p-8 rounded-2xl shadow-sm max-w-md w-full flex flex-col gap-6">
-        <div className="flex flex-col items-center text-center gap-2.5">
-          <div className="h-11 w-11 rounded-xl bg-primary flex items-center justify-center text-white">
-            <GraduationCap className="h-6 w-6" />
-          </div>
-          <h1 className="font-display text-2xl font-semibold text-on-surface">
-            Sign in to CampusLens
-          </h1>
-          <p className="text-sm text-on-surface-variant max-w-xs leading-relaxed">
-            Save shortlisted colleges, vote on campus threads, and track your rank predictions.
-          </p>
-        </div>
-
-        {/* Form Inputs */}
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <Input
-            label="Registered Email Address"
-            placeholder="student@example.com"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-
-          <Input
-            label="Secure Password"
-            placeholder="••••••••"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-
-          {error && (
-            <div className="flex items-start gap-2 p-3 bg-error/5 text-error rounded-lg text-xs font-semibold">
-              <ShieldAlert size={16} className="shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <Button variant="primary" type="submit" isLoading={isLoading} className="w-full mt-2 flex items-center justify-center gap-1.5">
-            <span>Sign In</span>
-            <ArrowRight size={16} />
-          </Button>
-        </form>
-
-        <hr className="border-border-subtle" />
-
-        {/* Signup Redirect */}
-        <p className="text-sm font-medium text-on-surface-variant text-center">
+    <AuthShell
+      eyebrow="Sign in"
+      title="Pick up where you left off."
+      description="Save shortlisted colleges, vote on campus threads, and keep your rank predictions together."
+      footer={
+        <p className="text-center text-sm text-on-surface-variant">
           Don&apos;t have an account?{' '}
-          <Link href="/auth/signup" className="text-secondary hover:text-secondary-container font-semibold transition-colors">
-            Create an Account
+          <Link
+            href={buildAuthHref('/auth/signup', callbackUrl)}
+            className="font-semibold text-primary-text underline underline-offset-4 transition-colors hover:decoration-2"
+          >
+            Create an account
           </Link>
         </p>
+      }
+    >
+      {registered ? (
+        <p
+          role="status"
+          className="rounded-xl border border-status-success/25 bg-status-success/10 px-3 py-2.5 text-xs font-medium leading-relaxed text-status-success"
+        >
+          Account created. Sign in to continue.
+        </p>
+      ) : null}
 
-      </Card>
-    </div>
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <Input
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          placeholder="student@example.com"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+
+        <div className="relative">
+          <Input
+            label="Password"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="current-password"
+            placeholder="••••••••"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            className="pr-12"
+          />
+          <button
+            type="button"
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword((value) => !value)}
+            className="absolute bottom-0 right-1 inline-flex h-11 w-10 cursor-pointer items-center justify-center rounded-lg text-on-surface-variant transition-colors duration-150 ease-[var(--ease-out)] hover:bg-surface-muted hover:text-on-surface"
+          >
+            {showPassword ? (
+              <EyeOff aria-hidden="true" size={16} />
+            ) : (
+              <Eye aria-hidden="true" size={16} />
+            )}
+          </button>
+        </div>
+
+        {error ? (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-xl border border-error/30 bg-error/10 px-3 py-2.5 text-xs font-medium leading-relaxed text-error"
+          >
+            <ShieldAlert aria-hidden="true" size={15} className="mt-0.5 shrink-0" />
+            <span>{error}</span>
+          </div>
+        ) : null}
+
+        <Button variant="primary" type="submit" isLoading={isLoading} className="mt-1 w-full">
+          <span>Sign in</span>
+          <ArrowRight aria-hidden="true" size={16} />
+        </Button>
+      </form>
+    </AuthShell>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <React.Suspense fallback={<AuthPageFallback />}>
+      <LoginForm />
+    </React.Suspense>
   );
 }

@@ -3,12 +3,22 @@
 import * as React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { MapPin, Calendar, Award, BookOpen, ChevronRight, GitCompare, Heart, GraduationCap, TrendingUp } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Award,
+  BookOpen,
+  Calendar,
+  Check,
+  GitCompare,
+  Heart,
+  MapPin,
+  TrendingUp,
+} from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
 import { StarRating } from '@/components/ui/StarRating';
 import { College } from '@/hooks/useColleges';
 import { cn } from '@/lib/cn';
+import { formatFeesPerYear, formatLpa, getMonogram, parseRating } from '@/lib/format';
 
 interface CollegeCardProps {
   college: College;
@@ -25,149 +35,222 @@ export const CollegeCard: React.FC<CollegeCardProps> = ({
   isSaved = false,
   onSaveToggle,
 }) => {
-  const formatFees = (amount: number) => {
-    if (!amount) return 'N/A';
-    if (amount >= 100000) {
-      return `₹${(amount / 100000).toFixed(2)}L / yr`;
-    }
-    return `₹${amount.toLocaleString('en-IN')} / yr`;
-  };
+  const [media, setMedia] = React.useState({
+    cover: college.cover_url,
+    logo: college.logo_url,
+    coverFailed: false,
+    logoFailed: false,
+  });
 
-  const collegeRating = typeof college.rating === 'string' ? parseFloat(college.rating) : college.rating || 4.5;
-  const avgPackage = college.avg_package || '₹18.5 LPA';
+  // Adjust state during render when the college changes; no effect needed.
+  if (media.cover !== college.cover_url || media.logo !== college.logo_url) {
+    setMedia({
+      cover: college.cover_url,
+      logo: college.logo_url,
+      coverFailed: false,
+      logoFailed: false,
+    });
+  }
+
+  const coverFailed = media.coverFailed;
+  const logoFailed = media.logoFailed;
+
+  const href = `/colleges/${college.slug || college.id}`;
+  const rating = parseRating(college.rating);
+  const avgCtc = formatLpa(college.avg_package);
+  const monogram = getMonogram(college.name);
+  const hasCover = Boolean(college.cover_url) && !coverFailed;
+  const hasLogo = Boolean(college.logo_url) && !logoFailed;
 
   return (
-    <Card className="flex flex-col h-full group p-0 relative bg-surface border border-border-subtle rounded-2xl overflow-hidden hover:border-outline/40 hover:shadow-md hover:-translate-y-0.5 transition-[transform,border-color,box-shadow] duration-200">
-      {/* Cover Image */}
-      <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-muted">
-        {college.cover_url ? (
+    <Card
+      hoverable={false}
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border-border-subtle p-0 shadow-[var(--shadow-card)] transition-[transform,border-color,box-shadow] duration-200 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:border-outline hover:shadow-[var(--shadow-lift)]"
+    >
+      {/* Cover — data-driven only; missing/broken falls back to a monogram plate */}
+      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-border-subtle bg-surface-muted">
+        {hasCover ? (
           <Image
-            src={college.cover_url}
-            alt={college.name}
+            src={college.cover_url as string}
+            alt=""
             fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover group-hover:scale-[1.03] transition-transform duration-300"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-[1.03]"
+            onError={() => setMedia((prev) => ({ ...prev, coverFailed: true }))}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-surface-muted text-outline">
-            <BookOpen size={40} className="stroke-1" />
+          <div
+            aria-hidden="true"
+            className="flex h-full w-full items-center justify-center bg-[linear-gradient(135deg,var(--surface-muted),var(--background))]"
+          >
+            <span className="font-display text-4xl font-semibold tracking-tight text-outline/60">
+              {monogram}
+            </span>
+            <BookOpen
+              size={18}
+              className="absolute bottom-3 left-3 text-outline/50"
+            />
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
 
-        {college.ranking && (
-          <div className="absolute top-3 left-3 bg-surface/95 text-on-surface text-xs font-mono font-semibold tabular-nums px-2.5 py-1 rounded-md border border-border-subtle flex items-center gap-1">
-            <Award size={12} className="text-secondary" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 to-transparent"
+        />
+
+        {college.ranking ? (
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface/95 px-2.5 py-1.5 font-mono text-xs font-semibold tabular-nums text-on-surface shadow-[var(--shadow-card)]">
+            <Award aria-hidden="true" size={12} className="text-secondary-text" />
             <span>NIRF #{college.ranking}</span>
-          </div>
-        )}
-
-        <div className="absolute bottom-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/70 text-white text-xs font-mono font-semibold tabular-nums">
-          <TrendingUp size={12} className="text-emerald-400" />
-          <span>Avg {avgPackage}</span>
-        </div>
+          </span>
+        ) : null}
 
         {onSaveToggle && (
           <button
             type="button"
-            aria-label={isSaved ? `Remove ${college.name} from saved` : `Save ${college.name}`}
-            onClick={(e) => {
-              e.preventDefault();
+            aria-pressed={isSaved}
+            aria-label={
+              isSaved
+                ? `Remove ${college.name} from saved shortlist`
+                : `Save ${college.name} to shortlist`
+            }
+            onClick={(event) => {
+              event.preventDefault();
               onSaveToggle();
             }}
-            className="absolute top-3 right-3 h-8 w-8 flex items-center justify-center rounded-full bg-surface/95 text-on-surface hover:text-secondary active:scale-95 transition-[color,transform] duration-150 border border-border-subtle cursor-pointer"
+            className={cn(
+              'absolute right-2.5 top-2.5 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border shadow-[var(--shadow-card)] transition-[color,background-color,border-color,transform] duration-150 ease-[var(--ease-out)] active:scale-95',
+              isSaved
+                ? 'border-secondary bg-secondary text-on-secondary'
+                : 'border-border-subtle bg-surface/95 text-on-surface-variant hover:border-secondary hover:text-secondary-text'
+            )}
           >
-            <Heart size={15} className={cn(isSaved && 'fill-secondary text-secondary')} />
+            <Heart aria-hidden="true" size={17} className={cn(isSaved && 'fill-current')} />
           </button>
         )}
       </div>
 
       {/* Body */}
-      <div className="flex-1 flex flex-col p-5 relative bg-surface min-w-0">
-        {/* Floating Logo */}
-        <div className="absolute -top-6 right-5 h-12 w-12 rounded-xl border border-border-subtle overflow-hidden bg-surface shadow-xs p-1 flex items-center justify-center">
-          {college.logo_url ? (
-            <Image
-              src={college.logo_url}
-              alt={`${college.name} logo`}
-              width={48}
-              height={48}
-              className="h-full w-full object-contain rounded-lg"
-            />
-          ) : (
-            <GraduationCap className="h-6 w-6 text-outline" />
-          )}
-        </div>
-
-        <div className="mt-1 mb-4 flex-1 min-w-0">
-          <span className="inline-block text-[11px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-md mb-2">
-            {college.type || 'Government'}
-          </span>
-
-          <h3 className="font-display text-lg font-semibold text-on-surface line-clamp-2 leading-snug group-hover:text-primary transition-colors pr-8">
-            <Link href={`/colleges/${college.slug || college.id}`}>
-              {college.name}
-            </Link>
-          </h3>
-
-          <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs font-medium text-outline">
-            <span className="flex items-center gap-1 min-w-0 truncate">
-              <MapPin size={13} className="shrink-0" />
-              <span className="truncate">{college.location}</span>
-            </span>
-            {college.established && (
-              <span className="flex items-center gap-1 shrink-0 tabular-nums">
-                <Calendar size={13} />
-                Est. {college.established}
+      <div className="flex min-w-0 flex-1 flex-col gap-4 bg-surface p-5">
+        <div className="flex items-start gap-3">
+          <div
+            aria-hidden="true"
+            className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border-subtle bg-surface p-1.5"
+          >
+            {hasLogo ? (
+              <Image
+                src={college.logo_url as string}
+                alt=""
+                width={44}
+                height={44}
+                className="h-full w-full rounded-lg object-contain"
+                onError={() => setMedia((prev) => ({ ...prev, logoFailed: true }))}
+              />
+            ) : (
+              <span className="font-mono text-xs font-semibold tracking-tight text-outline">
+                {monogram}
               </span>
             )}
           </div>
-        </div>
 
-        {/* Metrics */}
-        <div className="grid grid-cols-2 gap-3 py-2.5 px-3 bg-surface-muted/70 rounded-xl border border-border-subtle mb-4">
-          <div className="flex flex-col">
-            <span className="text-[10px] font-semibold text-outline uppercase tracking-wider">Rating</span>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="text-sm font-mono font-semibold text-on-surface tabular-nums">
-                {collegeRating.toFixed(1)}
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="inline-flex max-w-full items-center break-words rounded-md border border-border-subtle bg-surface-muted px-2 py-0.5 text-xs font-semibold leading-snug text-on-surface-variant [overflow-wrap:anywhere]">
+                {college.type || 'Institution'}
               </span>
-              <StarRating rating={collegeRating} size={12} />
+              {college.established ? (
+                <span className="inline-flex items-center gap-1 font-mono text-xs tabular-nums text-outline">
+                  <Calendar aria-hidden="true" size={12} />
+                  Est. {college.established}
+                </span>
+              ) : null}
             </div>
-          </div>
 
-          <div className="flex flex-col border-l border-border-subtle pl-3">
-            <span className="text-[10px] font-semibold text-outline uppercase tracking-wider">Tuition</span>
-            <span className="text-xs font-mono font-semibold text-on-surface tabular-nums mt-1">
-              {formatFees(college.fees)}
-            </span>
+            <h3 className="mt-2 break-words font-display text-lg font-semibold leading-snug text-on-surface transition-colors duration-150 ease-[var(--ease-out)] [overflow-wrap:anywhere] group-hover:text-primary-text">
+              <Link
+                href={href}
+                className="rounded-sm break-words after:absolute after:inset-0 after:content-[''] [overflow-wrap:anywhere]"
+              >
+                {college.name}
+              </Link>
+            </h3>
           </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center justify-between gap-3 mt-auto">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-on-surface-variant">
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <MapPin aria-hidden="true" size={13} className="shrink-0 text-outline" />
+            <span className="truncate">{college.location || 'Location not listed'}</span>
+          </span>
+          {rating !== null && (
+            <span className="inline-flex shrink-0 items-center gap-1.5">
+              <StarRating rating={rating} size={12} />
+              <span className="font-mono font-semibold tabular-nums text-on-surface">
+                {rating.toFixed(1)}
+              </span>
+            </span>
+          )}
+        </div>
+
+        <dl className="grid grid-cols-2 border-y border-border-subtle">
+          <div className="min-w-0 py-3 pr-3">
+            <dt className="text-xs font-medium text-on-surface-variant">Tuition</dt>
+            <dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-on-surface">
+              {formatFeesPerYear(college.fees)}
+            </dd>
+          </div>
+          <div className="min-w-0 border-l border-border-subtle py-3 pl-3">
+            <dt className="flex items-center gap-1 text-xs font-medium text-on-surface-variant">
+              <TrendingUp aria-hidden="true" size={12} className="text-outline" />
+              Avg CTC
+            </dt>
+            <dd
+              className={cn(
+                'mt-1 font-mono text-sm font-semibold tabular-nums',
+                avgCtc === 'Not listed' ? 'text-outline' : 'text-on-surface'
+              )}
+            >
+              {avgCtc}
+            </dd>
+          </div>
+        </dl>
+
+        <div className="mt-auto flex flex-wrap items-center gap-2">
           {onCompareToggle && (
             <button
               type="button"
-              onClick={(e) => {
-                e.preventDefault();
+              aria-pressed={isComparing}
+              aria-label={
+                isComparing
+                  ? `Comparing ${college.name} — remove from comparison`
+                  : `Compare ${college.name}`
+              }
+              onClick={(event) => {
+                event.preventDefault();
                 onCompareToggle();
               }}
               className={cn(
-                'h-8 flex items-center gap-1.5 text-xs font-semibold px-3 rounded-lg border border-border-subtle text-on-surface-variant hover:bg-surface-muted transition-colors active:scale-[0.97] cursor-pointer',
-                isComparing && 'border-secondary text-secondary bg-secondary/10'
+                'relative z-10 inline-flex min-h-11 min-w-[8rem] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-normal rounded-xl border px-3 py-2 text-center text-sm font-semibold transition-[color,background-color,border-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97]',
+                isComparing
+                  ? 'border-secondary bg-secondary/10 text-secondary-text'
+                  : 'border-border-subtle bg-surface text-on-surface-variant hover:border-outline hover:bg-surface-muted hover:text-on-surface'
               )}
             >
-              <GitCompare size={13} />
+              {isComparing ? (
+                <Check aria-hidden="true" size={15} />
+              ) : (
+                <GitCompare aria-hidden="true" size={15} />
+              )}
               <span>{isComparing ? 'Comparing' : 'Compare'}</span>
             </button>
           )}
 
-          <Link href={`/colleges/${college.slug || college.id}`} className="ml-auto">
-            <Button variant="primary" size="sm">
-              <span>Details</span>
-              <ChevronRight size={14} className="ml-0.5" />
-            </Button>
+          <Link
+            href={href}
+            className="relative z-10 inline-flex min-h-11 max-w-full items-center justify-center gap-1.5 whitespace-normal rounded-xl border border-primary bg-primary px-4 py-2 text-center text-sm font-semibold text-on-primary shadow-[var(--shadow-card)] transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out)] hover:border-primary-container hover:bg-primary-container active:scale-[0.97]"
+          >
+            <span>Details</span>
+            <ArrowUpRight aria-hidden="true" size={15} />
           </Link>
         </div>
       </div>

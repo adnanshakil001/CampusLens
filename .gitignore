@@ -24,3 +24,17 @@ frontend/.env
 .DS_Store
 .idea/
 .vscode/
+
+# Local design/QA evidence (Phase 1 baseline, audits, screenshots)
+frontend/artifacts/
+
+# Local Archify draft sessions (only exported docs/diagrams/*.svg are committed)
+.archify/
+
+# Local planning docs, agent configs, and design explorations
+plan.md
+LANDING_PAGE_DESIGN_IDEAS.md
+LANDING_PAGE_IMPROVEMENTS.md
+.agents/
+.claude/
+.stitch-designs/

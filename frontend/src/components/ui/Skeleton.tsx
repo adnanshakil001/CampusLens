@@ -12,16 +12,19 @@ export const Skeleton: React.FC<SkeletonProps> = ({
 }) => {
   return (
     <div
+      aria-hidden="true"
       className={cn(
-        'animate-pulse bg-surface-muted',
+        'relative overflow-hidden bg-surface-muted',
         {
-          'h-4 w-full rounded': variant === 'text',
-          'rounded-lg': variant === 'rect',
+          'h-4 w-full rounded-md': variant === 'text',
+          'rounded-xl': variant === 'rect',
           'rounded-full': variant === 'circle',
         },
         className
       )}
       {...props}
-    />
+    >
+      <span className="skeleton-shimmer pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-foreground/10 to-transparent" />
+    </div>
   );
 };

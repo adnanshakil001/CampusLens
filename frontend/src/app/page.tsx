@@ -1,131 +1,201 @@
-import Link from 'next/link';
-import { Landmark, GitCompare, GraduationCap, MessageSquare, ArrowRight, CheckCircle2 } from 'lucide-react';
-import { HeroSearch } from '@/components/home/HeroSearch';
-import { CampusShowcase } from '@/components/home/CampusShowcase';
-import { FeaturedDirectory } from '@/components/home/FeaturedDirectory';
+import * as React from 'react';
+import type { Metadata } from 'next';
+import { CheckCircle2, FileCheck2 } from 'lucide-react';
+import type { College } from '@/hooks/useColleges';
+import { HeroPreview } from '@/components/home/HeroPreview';
+import { CutoffField } from '@/components/home/CutoffField';
+import { TrustBar } from '@/components/home/TrustBar';
+import { ToolsBento } from '@/components/home/ToolsBento';
+import { FeaturedDirectoryView } from '@/components/home/FeaturedDirectoryView';
+import { PopularComparisons } from '@/components/home/PopularComparisons';
+import { HowItWorks } from '@/components/home/HowItWorks';
+import { QaPreview } from '@/components/home/QaPreview';
+import { MethodologyFaq } from '@/components/home/MethodologyFaq';
+import { FinalCta } from '@/components/home/FinalCta';
+import { HOME_FAQS } from '@/components/home/faqs';
+import { Reveal } from '@/components/motion/Reveal';
+import { absoluteUrl, getSiteUrl } from '@/lib/site';
 
-const WORKFLOW_CARDS = [
-  {
-    href: '/colleges',
-    title: 'Explore Directory',
-    description: 'Filter 85+ Indian campuses by NIRF rank, state, ownership, and annual tuition.',
-    icon: Landmark,
-  },
-  {
-    href: '/compare',
-    title: 'Compare Matrix',
-    description: 'Line up 2–3 colleges side by side on fees, median CTC, and placements.',
-    icon: GitCompare,
-  },
-  {
-    href: '/predictor',
-    title: 'Cutoff Predictor',
-    description: 'Check eligible institutes and branches by JEE, GATE, or CAT rank and quota.',
-    icon: GraduationCap,
-  },
-  {
-    href: '/discussions',
-    title: 'Student Q&A',
-    description: 'Read candid campus threads on hostels, faculty, and placement realities.',
-    icon: MessageSquare,
-  },
-];
+export const revalidate = 300;
 
-export default function HomePage() {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'CampusLens',
-    description: 'Indian college discovery, NIRF benchmark comparisons, and entrance rank prediction.',
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: '/colleges?search={search_term_string}',
-      'query-input': 'required name=search_term_string',
+const HOME_TITLE = 'CampusLens — Find the Indian college that fits your rank';
+const HOME_DESCRIPTION =
+  'Check your rank against recorded Indian college cutoffs, compare annual fees and placement outcomes side by side, and save a shortlist grounded in real data.';
+
+export const metadata: Metadata = {
+  title: { absolute: HOME_TITLE },
+  description: HOME_DESCRIPTION,
+  alternates: { canonical: absoluteUrl('/') },
+  openGraph: {
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    url: absoluteUrl('/'),
+    type: 'website',
+    locale: 'en_IN',
+    siteName: 'CampusLens',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+  },
+};
+
+async function getHomeColleges(): Promise<College[] | undefined> {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+  try {
+    const response = await fetch(`${baseUrl}/colleges?limit=24`, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!response.ok) return undefined;
+    const data: unknown = await response.json();
+    return Array.isArray(data) && data.length > 0 ? (data as College[]) : undefined;
+  } catch {
+    // Backend asleep or unreachable during ISR — islands retry on the client.
+    return undefined;
+  }
+}
+
+async function getHomeExams(): Promise<string[] | undefined> {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+  try {
+    const response = await fetch(`${baseUrl}/predictor/exams`, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!response.ok) return undefined;
+    const data: unknown = await response.json();
+    if (!Array.isArray(data)) return undefined;
+    const exams = data.filter(
+      (exam): exam is string => typeof exam === 'string' && exam.trim().length > 0
+    );
+    return exams.length > 0 ? exams : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export default async function HomePage() {
+  const [initialColleges, initialExams] = await Promise.all([
+    getHomeColleges(),
+    getHomeExams(),
+  ]);
+
+  const siteUrl = getSiteUrl();
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'CampusLens',
+      url: absoluteUrl('/'),
+      description: HOME_DESCRIPTION,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: `${siteUrl}/colleges?search={search_term_string}`,
+        },
+        'query-input': 'required name=search_term_string',
+      },
     },
-  };
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'CampusLens',
+      url: absoluteUrl('/'),
+      sameAs: ['https://github.com/adnanshakil001/CampusLens'],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: HOME_FAQS.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    },
+  ];
 
   return (
-    <div className="flex-grow flex flex-col bg-background text-on-surface">
+    <div className="bg-background text-on-surface">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        // Escape '<' so serialized FAQ/answer text can never close the script tag.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
+        }}
       />
-      {/* Hero Section */}
-      <section className="border-b border-border-subtle bg-surface/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <div className="lg:col-span-7 flex flex-col items-start gap-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-muted border border-border-subtle text-xs font-semibold text-primary">
-              <span>NIRF &amp; JoSAA Aligned</span>
-              <span className="text-outline">•</span>
-              <span className="text-on-surface-variant">Indian Higher Education</span>
-            </div>
 
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-on-surface leading-[1.08]">
-              Choose your college with data, not guesswork.
-            </h1>
-
-            <p className="text-base sm:text-lg text-on-surface-variant max-w-xl leading-relaxed">
-              Compare verified placement packages, annual tuition fees, and entrance exam cutoffs across premier Indian institutions in one calm workspace.
+      {/* Hero — server-rendered visible; no hidden LCP animation */}
+      <section className="paper-grain relative isolate overflow-hidden border-b border-border-subtle bg-surface/60">
+        <CutoffField className="pointer-events-none absolute inset-y-0 right-0 hidden w-[52%] lg:block" />
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-x-[56px] lg:px-8 lg:py-24">
+          <div className="flex min-w-0 flex-col items-start gap-6 lg:col-span-7">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-secondary-text">
+              Rank-first college discovery · India
             </p>
-
-            <HeroSearch />
-
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs font-medium text-on-surface-variant">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 size={14} className="text-status-success" />
-                Verified NIRF &amp; Placement Metrics
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 size={14} className="text-status-success" />
-                Category &amp; Quota Cutoff Matching
-              </span>
+            <h1 className="max-w-3xl font-display text-[clamp(2.5rem,6vw,4.75rem)] font-semibold leading-[1.02] tracking-tight text-on-surface text-balance">
+              Find the Indian college that{' '}
+              <span className="text-secondary-text">fits your rank.</span>
+            </h1>
+            <p className="max-w-xl text-base leading-relaxed text-on-surface-variant text-pretty sm:text-lg">
+              For students and families weighing Indian colleges after entrance exams. Check
+              which branches your rank can reach from recorded cutoffs, compare annual tuition
+              against placement outcomes, and keep a shortlist you can return to.
+            </p>
+            <div className="flex w-full max-w-xl flex-col gap-2.5 border-t border-border-subtle pt-5 text-sm text-on-surface-variant">
+              <p className="flex items-start gap-2">
+                <CheckCircle2
+                  aria-hidden="true"
+                  size={16}
+                  className="mt-0.5 shrink-0 text-status-success"
+                />
+                <span>No account needed to check a rank or browse colleges.</span>
+              </p>
+              <p className="flex items-start gap-2">
+                <FileCheck2
+                  aria-hidden="true"
+                  size={16}
+                  className="mt-0.5 shrink-0 text-primary-text"
+                />
+                <span>Only recorded fields are shown; missing values read “Not listed”.</span>
+              </p>
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <CampusShowcase />
+          <div className="relative min-w-0 lg:col-span-5">
+            <HeroPreview />
           </div>
         </div>
       </section>
 
-      {/* Core Tools Grid */}
-      <section className="border-b border-border-subtle bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {WORKFLOW_CARDS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="group bg-surface rounded-2xl border border-border-subtle p-5 flex flex-col justify-between gap-4 hover:border-outline/40 hover:shadow-sm transition-[border-color,box-shadow] duration-200"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="h-10 w-10 rounded-xl bg-surface-muted border border-border-subtle flex items-center justify-center text-primary">
-                      <Icon size={18} />
-                    </div>
-                    <ArrowRight
-                      size={16}
-                      className="text-outline group-hover:text-secondary group-hover:translate-x-0.5 transition-[color,transform] duration-150"
-                    />
-                  </div>
-                  <div>
-                    <h2 className="text-base font-semibold text-on-surface group-hover:text-primary transition-colors">
-                      {item.title}
-                    </h2>
-                    <p className="text-xs text-on-surface-variant leading-relaxed mt-1">
-                      {item.description}
-                    </p>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      <TrustBar exams={initialExams ?? null} />
 
-      {/* Featured Prospectus Grid */}
-      <FeaturedDirectory />
+      <Reveal>
+        <ToolsBento />
+      </Reveal>
+
+      <FeaturedDirectoryView initialColleges={initialColleges} />
+
+      <PopularComparisons initialColleges={initialColleges} />
+
+      <Reveal>
+        <HowItWorks />
+      </Reveal>
+
+      <QaPreview />
+
+      <Reveal>
+        <MethodologyFaq />
+      </Reveal>
+
+      <Reveal>
+        <FinalCta />
+      </Reveal>
     </div>
   );
 }

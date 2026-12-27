@@ -14,13 +14,13 @@ export const Badge: React.FC<BadgeProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold tracking-tight',
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold leading-none',
         {
-          'bg-primary/10 text-primary': variant === 'primary',
-          'bg-secondary/10 text-secondary': variant === 'secondary',
+          'bg-primary/10 text-primary-text': variant === 'primary',
+          'bg-secondary/10 text-secondary-text': variant === 'secondary',
           'bg-status-success/10 text-status-success': variant === 'success',
           'bg-status-info/10 text-status-info': variant === 'info',
-          'bg-surface-muted text-on-surface-variant': variant === 'muted',
+          'border border-border-subtle bg-surface-muted text-on-surface-variant': variant === 'muted',
         },
         className
       )}

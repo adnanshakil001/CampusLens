@@ -1,89 +1,274 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* --------------------------------------------------------------------------
+   CampusLens — "The Instrumented Prospectus"
+   Light + dark semantic tokens. Measured pairs live in frontend/DESIGN.md §2.3.
+   -------------------------------------------------------------------------- */
 :root {
-  --background: #faf8f5;
-  --foreground: #141820;
+  color-scheme: light;
 
-  --primary: #1b3b82;
-  --primary-container: #142d66;
-  --secondary: #d94e28;
-  --secondary-container: #c0401e;
+  --background: #F7F4EE;
+  --surface: #FFFDF9;
+  --surface-muted: #EEEAE1;
 
-  --surface: #ffffff;
-  --on-surface: #141820;
-  --on-surface-variant: #4a5260;
-  --outline: #747c8a;
-  --border-subtle: #e4e0d8;
-  --surface-muted: #f2efe9;
+  --foreground: #101827;
+  --on-surface: #101827;
+  --on-surface-variant: #3E4757;
+  --outline: #5F6878;
+  --border-subtle: #DDD6C9;
 
-  --status-success: #1f7a4c;
-  --error: #b91c1c;
-  --status-info: #0369a1;
+  --primary: #1B3B82;
+  --primary-container: #142D66;
+  --primary-text: #1B3B82;
+  --on-primary: #FFFFFF;
+
+  --accent: #D94E28;
+  --secondary: #C0401E;
+  --secondary-container: #A93A1E;
+  --secondary-text: #B8401F;
+  --on-secondary: #FFFFFF;
+
+  --status-success: #14603A;
+  --status-info: #0369A1;
+  --warning: #7A4E00;
+  --error: #B91C1C;
+  --ring: #1B3B82;
+
+  --shadow-card: 0 1px 2px rgb(16 24 39 / 0.05), 0 1px 3px rgb(16 24 39 / 0.04);
+  --shadow-lift: 0 2px 4px rgb(16 24 39 / 0.05), 0 12px 28px -16px rgb(16 24 39 / 0.18);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0A101E;
+  --surface: #101829;
+  --surface-muted: #162034;
+
+  --foreground: #F2EFE7;
+  --on-surface: #F2EFE7;
+  --on-surface-variant: #B9C1CF;
+  --outline: #9099AB;
+  --border-subtle: #263149;
+
+  --primary: #2F5BC4;
+  --primary-container: #26489C;
+  --primary-text: #A8C0FF;
+  --on-primary: #FFFFFF;
+
+  --accent: #FF7A55;
+  --secondary: #C0401E;
+  --secondary-container: #A93A1E;
+  --secondary-text: #FF8A66;
+  --on-secondary: #FFFFFF;
+
+  --status-success: #4FC38B;
+  --status-info: #6CB6FF;
+  --warning: #F2C14E;
+  --error: #FF7B72;
+  --ring: #A8C0FF;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-lift: 0 12px 32px -16px rgb(0 0 0 / 0.65);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  --color-primary: var(--primary);
-  --color-primary-container: var(--primary-container);
-  --color-secondary: var(--secondary);
-  --color-secondary-container: var(--secondary-container);
-
   --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
   --color-on-surface: var(--on-surface);
   --color-on-surface-variant: var(--on-surface-variant);
   --color-outline: var(--outline);
   --color-border-subtle: var(--border-subtle);
-  --color-surface-muted: var(--surface-muted);
+
+  --color-primary: var(--primary);
+  --color-primary-container: var(--primary-container);
+  --color-primary-text: var(--primary-text);
+  --color-on-primary: var(--on-primary);
+
+  --color-accent: var(--accent);
+  --color-secondary: var(--secondary);
+  --color-secondary-container: var(--secondary-container);
+  --color-secondary-text: var(--secondary-text);
+  --color-on-secondary: var(--on-secondary);
 
   --color-status-success: var(--status-success);
-  --color-error: var(--error);
   --color-status-info: var(--status-info);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-ring: var(--ring);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-newsreader), Georgia, Cambria, "Times New Roman", serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  -webkit-tap-highlight-color: transparent;
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  /* Solid focus ring — never alpha, never removed. §2.1 / WCAG 2.2 AA */
+  :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid var(--ring) !important;
+    outline-offset: 2px;
+  }
+
+  :where(button, [role="button"]) {
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--outline);
+    opacity: 1;
+  }
+
+  input[type="number"] {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
-button, a, [role="button"] {
-  touch-action: manipulation;
-}
-
-.font-display {
-  font-family: var(--font-display);
-}
-
+/* Hairline technical readouts */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* Paper grain — marketing bands only (inline SVG noise, no extra request) */
+.paper-grain {
+  position: relative;
+  isolation: isolate;
 }
 
+.paper-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+.dark .paper-grain::before {
+  opacity: 0.06;
+}
+
+/* Profile menu pop-in: scale from 0.97 + fade, 200ms ease-out. */
 @keyframes scaleIn {
-  from { transform: scale(0.95); opacity: 0; }
+  from { transform: scale(0.97); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
 
-.animate-fade-in {
-  animation: fadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
 .animate-scale-in {
-  animation: scaleIn 200ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  animation: scaleIn 200ms var(--ease-out) both;
 }
 
-/* Custom scrollbar for comparison matrix & horizontal tables */
+/* Skeleton shimmer — transform only, static under reduced motion */
+@keyframes skeletonShimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.skeleton-shimmer {
+  animation: skeletonShimmer 1.6s var(--ease-out) infinite;
+}
+
+/* Base UI dialog / sheet transitions (data attributes from @base-ui-components/react) */
+.dialog-backdrop {
+  transition: opacity 200ms var(--ease-out);
+}
+
+.dialog-backdrop[data-starting-style],
+.dialog-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.dialog-popup {
+  transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+
+.dialog-popup[data-starting-style],
+.dialog-popup[data-ending-style] {
+  transform: translateY(8px) scale(0.98);
+  opacity: 0;
+}
+
+/* Command palette: keyboard-first, opened hundreds of times a day → no motion. */
+.palette-popup,
+.palette-backdrop {
+  transition: none;
+}
+
+.palette-popup[data-starting-style],
+.palette-popup[data-ending-style] {
+  transform: none;
+  opacity: 1;
+}
+
+.palette-backdrop[data-starting-style],
+.palette-backdrop[data-ending-style] {
+  opacity: 1;
+}
+
+/* Content must never stay hidden when scripting is unavailable. */
+@media (scripting: none) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+.sheet-popup {
+  transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
+}
+
+.sheet-popup[data-starting-style],
+.sheet-popup[data-ending-style] {
+  transform: translateY(100%);
+  opacity: 0;
+}
+
+.sheet-popup[data-side="right"][data-starting-style],
+.sheet-popup[data-side="right"][data-ending-style] {
+  transform: translateX(100%);
+}
+
+/* Custom scrollbar for horizontal comparison tables */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--outline) var(--surface-muted);
+}
+
 .custom-scrollbar::-webkit-scrollbar {
   height: 8px;
   width: 8px;
@@ -95,19 +280,43 @@ button, a, [role="button"] {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cfc9be;
+  background: var(--outline);
   border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #b5ae9f;
+  background: var(--on-surface-variant);
+}
+
+/* Coarse pointers (phones/tablets): keep form controls at 16px so iOS Safari
+   never zooms the page on focus, even when a wide viewport activates sm:text-sm. */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .skeleton-shimmer {
+    display: none;
+  }
+
+  /* Reveal wrappers render hidden in SSR before the motion preference is
+     known. Force them visible when motion is reduced so no content can stay
+     at opacity 0 behind an inline style. */
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

@@ -30,11 +30,14 @@ export interface CollegeFilters {
   minRating?: number;
   exam?: string;
   rank?: number;
+  limit?: number;
 }
 
-export function useColleges(filters: CollegeFilters = {}) {
+export function useColleges(filters: CollegeFilters = {}, initialData?: College[]) {
   return useQuery<College[]>({
     queryKey: ['colleges', filters],
+    initialData,
+    staleTime: 5 * 60 * 1000,
     queryFn: () =>
       apiFetch<College[]>('/colleges', {
         params: {
@@ -47,6 +50,7 @@ export function useColleges(filters: CollegeFilters = {}) {
           minRating: filters.minRating || undefined,
           exam: filters.exam || undefined,
           rank: filters.rank || undefined,
+          limit: filters.limit || 24,
         },
       }),
   });
